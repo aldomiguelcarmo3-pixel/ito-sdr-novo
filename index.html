@@ -1,0 +1,2845 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClinicaLeads — CRM Inteligente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0a0c10;
+  --bg2: #0f1218;
+  --bg3: #141820;
+  --card: #171c26;
+  --card2: #1c2232;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.1);
+  --text: #e8eaf0;
+  --text2: #9ba3b8;
+  --text3: #5c6478;
+  
+  --indigo: #6366f1;
+  --indigo2: #818cf8;
+  --violet: #8b5cf6;
+  --teal: #14b8a6;
+  --pink: #ec4899;
+  --amber: #f59e0b;
+  --green: #22c55e;
+  --red: #f43f5e;
+  --orange: #f97316;
+  --sky: #0ea5e9;
+  
+  --glow-indigo: 0 0 40px rgba(99,102,241,0.15);
+  --glow-teal: 0 0 40px rgba(20,184,166,0.12);
+  
+  --radius: 14px;
+  --radius-sm: 8px;
+  --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+/* ─── LAYOUT ─── */
+.app { display: flex; height: 100vh; overflow: hidden; }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width: 240px;
+  min-width: 240px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow-y: auto;
+  transition: width var(--transition);
+}
+
+.sidebar-logo {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--indigo), var(--violet));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+
+.logo-text {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.3px;
+}
+
+.logo-text span { color: var(--indigo2); }
+
+.sidebar-nav {
+  flex: 1;
+  padding: 16px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-section-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 12px 10px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all var(--transition);
+  color: var(--text2);
+  font-size: 13.5px;
+  font-weight: 500;
+  position: relative;
+}
+
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active {
+  background: rgba(99,102,241,0.12);
+  color: var(--indigo2);
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 18px;
+  background: var(--indigo);
+  border-radius: 0 2px 2px 0;
+}
+
+.nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto;
+  background: var(--red);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 99px;
+  min-width: 18px;
+  text-align: center;
+}
+.nav-badge.amber { background: var(--amber); color: var(--bg); }
+.nav-badge.green { background: var(--green); color: var(--bg); }
+
+/* ─── MAIN ─── */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.topbar {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 28px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.topbar-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.topbar-search {
+  flex: 1;
+  max-width: 380px;
+  margin-left: 20px;
+  position: relative;
+}
+
+.topbar-search input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 14px 8px 38px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13.5px;
+  outline: none;
+  transition: all var(--transition);
+}
+
+.topbar-search input:focus {
+  border-color: var(--indigo);
+  background: var(--card);
+}
+
+.topbar-search input::placeholder { color: var(--text3); }
+
+.search-icon {
+  position: absolute;
+  left: 12px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--text3);
+  width: 15px; height: 15px;
+}
+
+.topbar-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all var(--transition);
+}
+
+.btn-primary {
+  background: var(--indigo);
+  color: white;
+}
+.btn-primary:hover { background: #5457e8; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(99,102,241,0.3); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text2);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { background: var(--bg3); color: var(--text); }
+
+.btn svg { width: 15px; height: 15px; }
+
+.alert-bell {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: all var(--transition);
+}
+.alert-bell:hover { background: var(--card); border-color: var(--border2); }
+.alert-bell svg { width: 16px; height: 16px; color: var(--text2); }
+.alert-dot {
+  position: absolute;
+  top: 6px; right: 6px;
+  width: 8px; height: 8px;
+  background: var(--red);
+  border-radius: 50%;
+  border: 2px solid var(--bg2);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* ─── CONTENT AREA ─── */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 28px;
+}
+
+/* ─── PAGES ─── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ─── DASHBOARD ─── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: all var(--transition);
+}
+.stat-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent, var(--indigo));
+}
+
+.stat-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 14px;
+  background: var(--icon-bg, rgba(99,102,241,0.12));
+}
+.stat-icon svg { width: 20px; height: 20px; color: var(--accent, var(--indigo)); }
+
+.stat-value {
+  font-family: 'Syne', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-label { font-size: 13px; color: var(--text2); }
+.stat-delta {
+  margin-top: 10px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.stat-delta.up { color: var(--green); }
+.stat-delta.down { color: var(--red); }
+
+/* ─── GRID 2COL ─── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+/* ─── CARD ─── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 18px 20px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.card-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 14.5px;
+}
+
+.card-body { padding: 20px; }
+
+/* ─── ALERTS FEED ─── */
+.alert-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  transition: background var(--transition);
+  cursor: pointer;
+}
+.alert-item:hover { background: var(--bg3); }
+.alert-item:last-child { border-bottom: none; }
+
+.alert-priority-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+.alert-content { flex: 1; }
+.alert-title { font-size: 13.5px; font-weight: 500; margin-bottom: 3px; }
+.alert-meta { font-size: 12px; color: var(--text2); }
+.alert-time { font-size: 11px; color: var(--text3); white-space: nowrap; margin-top: 4px; }
+
+.priority-urgente { background: var(--red); box-shadow: 0 0 8px var(--red); }
+.priority-alta { background: var(--orange); }
+.priority-media { background: var(--amber); }
+.priority-baixa { background: var(--green); }
+
+/* ─── LEADS TABLE ─── */
+.leads-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filter-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  padding: 5px 12px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  color: var(--text2);
+  background: transparent;
+  transition: all var(--transition);
+}
+.chip:hover { border-color: var(--border2); color: var(--text); }
+.chip.active { background: var(--indigo); border-color: var(--indigo); color: white; }
+.chip.red { color: var(--red); border-color: rgba(244,63,94,0.3); }
+.chip.red.active { background: var(--red); border-color: var(--red); color: white; }
+.chip.amber { color: var(--amber); border-color: rgba(245,158,11,0.3); }
+.chip.amber.active { background: var(--amber); border-color: var(--amber); color: var(--bg); }
+.chip.green { color: var(--green); border-color: rgba(34,197,94,0.3); }
+.chip.green.active { background: var(--green); border-color: var(--green); color: var(--bg); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead tr { border-bottom: 1px solid var(--border); }
+thead th {
+  text-align: left;
+  padding: 10px 16px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--text3);
+}
+
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background var(--transition);
+  cursor: pointer;
+}
+tbody tr:hover { background: var(--bg3); }
+tbody tr:last-child { border-bottom: none; }
+
+td {
+  padding: 12px 16px;
+  font-size: 13.5px;
+}
+
+.lead-name {
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+  color: white;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.score-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.score-track {
+  width: 60px;
+  height: 4px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.score-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.6s ease;
+}
+
+.temp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+/* ─── PIPELINE KANBAN ─── */
+.kanban {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  padding-bottom: 20px;
+}
+
+.kanban-col {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.kanban-col-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kanban-col-title {
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kanban-count {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 99px;
+  color: var(--text2);
+}
+
+.kanban-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 200px;
+}
+
+.kanban-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.kanban-card:hover { border-color: var(--border2); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+
+.kanban-card-name { font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+.kanban-card-meta { font-size: 11.5px; color: var(--text2); display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ─── MODAL ─── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 18px;
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: slideUp 0.25s ease;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-header {
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.modal-close {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition);
+}
+.modal-close:hover { background: var(--bg3); color: var(--text); }
+
+.modal-body { padding: 24px; }
+.modal-footer {
+  padding: 18px 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ─── FORMS ─── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-grid.full { grid-template-columns: 1fr; }
+
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1 / -1; }
+
+label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+input, select, textarea {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 13px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13.5px;
+  outline: none;
+  transition: all var(--transition);
+  width: 100%;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--indigo);
+  background: var(--card);
+}
+select option { background: var(--bg2); }
+textarea { resize: vertical; min-height: 80px; }
+
+/* ─── AI PANEL ─── */
+.ai-panel {
+  background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(139,92,246,0.06));
+  border: 1px solid rgba(99,102,241,0.2);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.ai-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ai-badge {
+  background: linear-gradient(135deg, var(--indigo), var(--violet));
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 99px;
+  letter-spacing: 0.5px;
+}
+
+.ai-insight {
+  font-size: 13.5px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+
+.ai-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.ai-action-btn {
+  background: rgba(99,102,241,0.12);
+  border: 1px solid rgba(99,102,241,0.2);
+  color: var(--indigo2);
+  font-size: 12.5px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all var(--transition);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+}
+.ai-action-btn:hover { background: rgba(99,102,241,0.2); }
+
+/* ─── TIMELINE ─── */
+.timeline { display: flex; flex-direction: column; gap: 0; }
+
+.timeline-item {
+  display: flex;
+  gap: 14px;
+  padding: 0 0 20px 0;
+  position: relative;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: 15px; top: 32px; bottom: 0;
+  width: 1px;
+  background: var(--border);
+}
+.timeline-item:last-child::before { display: none; }
+
+.timeline-dot {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+}
+
+.timeline-content { flex: 1; }
+.timeline-title { font-size: 13.5px; font-weight: 500; }
+.timeline-body { font-size: 13px; color: var(--text2); margin-top: 4px; line-height: 1.5; }
+.timeline-time { font-size: 11.5px; color: var(--text3); margin-top: 4px; }
+
+/* ─── CHART CONTAINER ─── */
+.chart-wrap {
+  position: relative;
+  padding: 4px;
+}
+
+/* ─── DOCTOR CARDS ─── */
+.doctors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.doctor-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  text-align: center;
+  transition: all var(--transition);
+  cursor: pointer;
+}
+.doctor-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+
+.doctor-avatar {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 12px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: white;
+}
+
+.doctor-name { font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
+.doctor-specialty { font-size: 12px; color: var(--text2); margin-bottom: 12px; }
+
+.doctor-stats {
+  display: flex;
+  justify-content: space-around;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.doctor-stat-val { font-size: 16px; font-weight: 700; }
+.doctor-stat-lbl { font-size: 10px; color: var(--text3); }
+
+/* ─── MESSAGE COMPOSER ─── */
+.template-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+
+.template-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.template-card:hover { border-color: var(--indigo); background: rgba(99,102,241,0.05); }
+.template-card.selected { border-color: var(--indigo); background: rgba(99,102,241,0.08); }
+
+.template-name { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+.template-preview { font-size: 12px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.message-preview {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  min-height: 100px;
+  margin-bottom: 12px;
+  white-space: pre-line;
+  color: var(--text);
+}
+
+/* ─── PERFORMANCE BAR ─── */
+.perf-bar { margin-bottom: 14px; }
+.perf-bar-header { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px; }
+.perf-bar-track { height: 6px; background: var(--bg3); border-radius: 99px; overflow: hidden; }
+.perf-bar-fill { height: 100%; border-radius: 99px; transition: width 1s ease; }
+
+/* ─── NOTIFICATIONS PANEL ─── */
+.notif-panel {
+  position: fixed;
+  top: 60px; right: 0;
+  width: 360px;
+  height: calc(100vh - 60px);
+  background: var(--bg2);
+  border-left: 1px solid var(--border);
+  z-index: 900;
+  display: none;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
+}
+.notif-panel.open {
+  display: flex;
+  transform: translateX(0);
+}
+
+.notif-panel-header {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.notif-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* ─── MISC ─── */
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; background: var(--bg3); border: 1px solid var(--border); color: var(--text2); }
+.flex { display: flex; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.mb-4 { margin-bottom: 16px; }
+.mb-6 { margin-bottom: 24px; }
+.text-sm { font-size: 13px; }
+.text-xs { font-size: 12px; }
+.text-muted { color: var(--text2); }
+.text-green { color: var(--green); }
+.text-red { color: var(--red); }
+.text-amber { color: var(--amber); }
+.font-semibold { font-weight: 600; }
+.font-syne { font-family: 'Syne', sans-serif; }
+.shimmer {
+  background: linear-gradient(90deg, var(--card) 0%, var(--card2) 50%, var(--card) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+@keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+
+/* Lead detail panel */
+.detail-panel {
+  position: fixed;
+  top: 0; right: 0;
+  width: 480px;
+  height: 100vh;
+  background: var(--bg2);
+  border-left: 1px solid var(--border2);
+  z-index: 800;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
+  overflow-y: auto;
+}
+.detail-panel.open { transform: translateX(0); }
+
+.detail-header {
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: var(--bg2);
+  z-index: 1;
+}
+
+/* Funnel visualization */
+.funnel-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.funnel-stage {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  transition: background var(--transition);
+  cursor: pointer;
+}
+.funnel-stage:hover { background: var(--bg3); }
+
+.funnel-label { font-size: 13px; font-weight: 500; width: 120px; }
+.funnel-bar-wrap { flex: 1; height: 20px; background: var(--bg3); border-radius: 6px; overflow: hidden; }
+.funnel-bar-inner { height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 8px; }
+.funnel-bar-val { font-size: 11px; font-weight: 600; color: white; }
+.funnel-count { font-size: 13px; font-weight: 600; width: 40px; text-align: right; }
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text3);
+}
+.empty-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-text { font-size: 14px; }
+
+/* Urgency ring animation */
+@keyframes urgentRing {
+  0% { box-shadow: 0 0 0 0 rgba(244,63,94,0.4); }
+  70% { box-shadow: 0 0 0 8px rgba(244,63,94,0); }
+  100% { box-shadow: 0 0 0 0 rgba(244,63,94,0); }
+}
+.urgent-ring { animation: urgentRing 2s infinite; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- ─── SIDEBAR ─── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon">🏥</div>
+      <div class="logo-text">Clinica<span>Leads</span></div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">Principal</div>
+    <div class="nav-item active" onclick="navigate('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" onclick="navigate('alerts')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      Alertas
+      <span class="nav-badge" id="nav-alerts-badge">7</span>
+    </div>
+
+    <div class="nav-section-title">Leads</div>
+    <div class="nav-item" onclick="navigate('leads')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Todos os Leads
+    </div>
+    <div class="nav-item" onclick="navigate('pipeline')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Pipeline
+    </div>
+    <div class="nav-item" onclick="navigate('ociosos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Leads Ociosos
+      <span class="nav-badge amber" id="nav-ociosos-badge">12</span>
+    </div>
+
+    <div class="nav-section-title">Operação</div>
+    <div class="nav-item" onclick="navigate('consultas')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Consultas
+    </div>
+    <div class="nav-item" onclick="navigate('medicos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Médicos
+    </div>
+    <div class="nav-item" onclick="navigate('templates')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Templates
+    </div>
+    <div class="nav-item" onclick="navigate('objecoes')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2.5-5 4-5 4"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Quebrar Objeções
+      <span style="background:rgba(139,92,246,0.2);color:#a78bfa;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:auto;font-weight:600">IA</span>
+    </div>
+    <div class="nav-item" onclick="navigate('metricas')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Métricas
+    </div>
+  </nav>
+
+  <!-- Alerta urgente sidebar -->
+  <div style="margin: 0 10px 16px; padding: 12px; background: rgba(244,63,94,0.08); border: 1px solid rgba(244,63,94,0.2); border-radius: 10px;">
+    <div style="font-size: 12px; font-weight: 600; color: var(--red); margin-bottom: 4px;">🚨 3 Leads Críticos</div>
+    <div style="font-size: 11.5px; color: var(--text2);">90+ dias sem contato. Ação imediata necessária.</div>
+    <div onclick="navigate('ociosos')" style="margin-top: 8px; font-size: 12px; color: var(--red); cursor: pointer; font-weight: 500;">Ver agora →</div>
+  </div>
+</aside>
+
+<!-- ─── MAIN ─── -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-title" id="page-title">Dashboard</div>
+
+    <div class="topbar-search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Buscar leads, médicos, consultas..." id="search-input" oninput="handleSearch(this.value)">
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn btn-ghost btn-sm" onclick="openModal('import-modal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Importar
+      </button>
+      <button class="btn btn-primary" onclick="openModal('new-lead-modal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Novo Lead
+      </button>
+      <div class="alert-bell" onclick="toggleNotifications()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div class="alert-dot"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ══════════ DASHBOARD ══════════ -->
+    <div class="page active" id="page-dashboard">
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card" style="--accent: var(--indigo); --icon-bg: rgba(99,102,241,0.12)">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="stat-value">247</div>
+          <div class="stat-label">Total de Leads</div>
+          <div class="stat-delta up">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="18 15 12 9 6 15"/></svg>
+            +14 essa semana
+          </div>
+        </div>
+
+        <div class="stat-card" style="--accent: var(--amber); --icon-bg: rgba(245,158,11,0.12)">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-value">34</div>
+          <div class="stat-label">Leads Ociosos</div>
+          <div class="stat-delta down">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+            12 em risco crítico
+          </div>
+        </div>
+
+        <div class="stat-card" style="--accent: var(--green); --icon-bg: rgba(34,197,94,0.12)">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="stat-value">89%</div>
+          <div class="stat-label">Taxa de Comparecimento</div>
+          <div class="stat-delta up">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="18 15 12 9 6 15"/></svg>
+            +5% vs mês anterior
+          </div>
+        </div>
+
+        <div class="stat-card" style="--accent: var(--teal); --icon-bg: rgba(20,184,166,0.12)">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          </div>
+          <div class="stat-value">43%</div>
+          <div class="stat-label">Taxa de Conversão</div>
+          <div class="stat-delta up">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="18 15 12 9 6 15"/></svg>
+            +8% reativações
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid-3 mb-6">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Novos Leads — Últimos 30 dias</div>
+            <div class="flex gap-2">
+              <span class="chip active" style="font-size:11px;padding:3px 8px">Semanal</span>
+              <span class="chip" style="font-size:11px;padding:3px 8px">Mensal</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-wrap" style="height:200px">
+              <canvas id="leadsChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Funil de Conversão</div>
+          </div>
+          <div class="card-body" style="padding: 16px;">
+            <div class="funnel-stages">
+              <div class="funnel-stage">
+                <div class="funnel-label">Novos</div>
+                <div class="funnel-bar-wrap"><div class="funnel-bar-inner" style="width:100%;background:var(--indigo)"><span class="funnel-bar-val">100%</span></div></div>
+                <div class="funnel-count">247</div>
+              </div>
+              <div class="funnel-stage">
+                <div class="funnel-label">Contatados</div>
+                <div class="funnel-bar-wrap"><div class="funnel-bar-inner" style="width:78%;background:var(--violet)"><span class="funnel-bar-val">78%</span></div></div>
+                <div class="funnel-count">193</div>
+              </div>
+              <div class="funnel-stage">
+                <div class="funnel-label">Qualificados</div>
+                <div class="funnel-bar-wrap"><div class="funnel-bar-inner" style="width:55%;background:var(--teal)"><span class="funnel-bar-val">55%</span></div></div>
+                <div class="funnel-count">136</div>
+              </div>
+              <div class="funnel-stage">
+                <div class="funnel-label">Agendados</div>
+                <div class="funnel-bar-wrap"><div class="funnel-bar-inner" style="width:43%;background:var(--sky)"><span class="funnel-bar-val">43%</span></div></div>
+                <div class="funnel-count">106</div>
+              </div>
+              <div class="funnel-stage">
+                <div class="funnel-label">Compareceu</div>
+                <div class="funnel-bar-wrap"><div class="funnel-bar-inner" style="width:38%;background:var(--green)"><span class="funnel-bar-val">38%</span></div></div>
+                <div class="funnel-count">94</div>
+              </div>
+              <div class="funnel-stage">
+                <div class="funnel-label">Em Tratamento</div>
+                <div class="funnel-bar-wrap"><div class="funnel-bar-inner" style="width:28%;background:var(--amber)"><span class="funnel-bar-val">28%</span></div></div>
+                <div class="funnel-count">69</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alerts + Recent -->
+      <div class="grid-2 mb-6">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🚨 Alertas Prioritários</div>
+            <span class="badge" style="background:rgba(244,63,94,0.15);color:var(--red)">7 ativos</span>
+          </div>
+          <div id="alerts-feed">
+            <!-- Generated by JS -->
+          </div>
+          <div style="padding:12px 20px;border-top:1px solid var(--border)">
+            <span onclick="navigate('alerts')" style="font-size:13px;color:var(--indigo2);cursor:pointer;font-weight:500">Ver todos os alertas →</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📅 Próximos Contatos</div>
+            <button class="btn btn-ghost" style="font-size:12px;padding:5px 10px">Hoje</button>
+          </div>
+          <div id="contacts-schedule">
+            <!-- Generated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Performance por médico -->
+      <div class="card mb-6">
+        <div class="card-header">
+          <div class="card-title">Performance por Médico</div>
+          <button class="btn btn-ghost" style="font-size:12px;padding:5px 10px" onclick="navigate('medicos')">Ver detalhes →</button>
+        </div>
+        <div class="card-body">
+          <div id="doctor-performance-bars"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ══════════ ALERTAS ══════════ -->
+    <div class="page" id="page-alerts">
+      <div class="flex justify-between items-center mb-4">
+        <div>
+          <div class="font-syne" style="font-size:20px;font-weight:700">Central de Alertas</div>
+          <div class="text-muted text-sm">Sistema inteligente de reativação de leads</div>
+        </div>
+        <button class="btn btn-ghost" onclick="markAllRead()">Marcar todos como visto</button>
+      </div>
+
+      <div class="filter-chips mb-4">
+        <span class="chip active" onclick="filterAlerts('all', this)">Todos (7)</span>
+        <span class="chip red" onclick="filterAlerts('urgente', this)">🚨 Urgente (3)</span>
+        <span class="chip" style="color:var(--orange);border-color:rgba(249,115,22,0.3)" onclick="filterAlerts('alta', this)">⚠️ Alta (2)</span>
+        <span class="chip amber" onclick="filterAlerts('media', this)">🟡 Média (2)</span>
+        <span class="chip green" onclick="filterAlerts('baixa', this)">🟢 Baixa (0)</span>
+      </div>
+
+      <div id="alerts-full-list" class="card"></div>
+    </div>
+
+    <!-- ══════════ LEADS ══════════ -->
+    <div class="page" id="page-leads">
+      <div class="leads-toolbar">
+        <div class="filter-chips" style="flex:1">
+          <span class="chip active" onclick="filterLeads('all', this)">Todos (247)</span>
+          <span class="chip green" onclick="filterLeads('quente', this)">🔥 Quentes</span>
+          <span class="chip amber" onclick="filterLeads('morno', this)">🌡️ Mornos</span>
+          <span class="chip" onclick="filterLeads('frio', this)">❄️ Frios</span>
+          <span class="chip red" onclick="filterLeads('ocioso', this)">⏰ Ociosos</span>
+          <span class="chip" onclick="filterLeads('agendado', this)">📅 Agendados</span>
+        </div>
+        <div class="flex gap-2">
+          <select style="width:auto;padding:6px 10px;font-size:13px">
+            <option>Todos os médicos</option>
+            <option>Dr. Thiago Omena</option>
+            <option>Dra. Manuela Rocha</option>
+            <option>Dra. Tassiana Ribeiro</option>
+            <option>Dra. Paula Zanforlin</option>
+            <option>Dra. Camila dos Anjos</option>
+            <option>Dra. Rosângela Coelho</option>
+            <option>Dra. Melissa Parente</option>
+            <option>Dra. Raphaella Pontes</option>
+            <option>Nutri Bárbara</option>
+            <option>Dr. Anderson</option>
+            <option>Dr. Leandro Barreto</option>
+            <option>Dr. Clênio</option>
+            <option>Dr. Caio</option>
+            <option>Dra. Giovanna</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="overflow-x:auto">
+          <table id="leads-table">
+            <thead>
+              <tr>
+                <th>Lead</th>
+                <th>Status</th>
+                <th>Médico</th>
+                <th>Temperatura</th>
+                <th>Score</th>
+                <th>Ocioso</th>
+                <th>Próx. Contato</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="leads-tbody">
+              <!-- Generated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ PIPELINE ══════════ -->
+    <div class="page" id="page-pipeline">
+      <div class="flex justify-between items-center mb-4">
+        <div>
+          <div class="font-syne" style="font-size:20px;font-weight:700">Pipeline de Leads</div>
+          <div class="text-muted text-sm">Visualização Kanban do funil de vendas</div>
+        </div>
+      </div>
+      <div class="kanban" id="kanban-board">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+
+    <!-- ══════════ OCIOSOS ══════════ -->
+    <div class="page" id="page-ociosos">
+      <div class="flex justify-between items-center mb-4">
+        <div>
+          <div class="font-syne" style="font-size:20px;font-weight:700">Leads Ociosos</div>
+          <div class="text-muted text-sm">Estratégia de reativação por etapas</div>
+        </div>
+        <button class="btn btn-primary" onclick="openBulkReactivation()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Reativar em Lote
+        </button>
+      </div>
+
+      <!-- Ociosidade por faixas -->
+      <div class="stats-grid mb-6">
+        <div class="stat-card" style="--accent: var(--amber); --icon-bg: rgba(245,158,11,0.12)">
+          <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div class="stat-value">19</div>
+          <div class="stat-label">30 dias ociosos</div>
+          <div class="stat-delta" style="color:var(--amber)">Reativação suave</div>
+        </div>
+        <div class="stat-card" style="--accent: var(--orange); --icon-bg: rgba(249,115,22,0.12)">
+          <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div class="stat-value">12</div>
+          <div class="stat-label">60 dias ociosos</div>
+          <div class="stat-delta" style="color:var(--orange)">Urgência moderada</div>
+        </div>
+        <div class="stat-card urgent-ring" style="--accent: var(--red); --icon-bg: rgba(244,63,94,0.12)">
+          <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+          <div class="stat-value">3</div>
+          <div class="stat-label">90+ dias — CRÍTICO</div>
+          <div class="stat-delta down">Última chance!</div>
+        </div>
+        <div class="stat-card" style="--accent: var(--green); --icon-bg: rgba(34,197,94,0.12)">
+          <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+          <div class="stat-value">28</div>
+          <div class="stat-label">Reativados (mês)</div>
+          <div class="stat-delta up">+12% vs mês passado</div>
+        </div>
+      </div>
+
+      <div id="ociosos-list"></div>
+    </div>
+
+    <!-- ══════════ CONSULTAS ══════════ -->
+    <div class="page" id="page-consultas">
+      <div class="flex justify-between items-center mb-4">
+        <div class="font-syne" style="font-size:20px;font-weight:700">Agenda de Consultas</div>
+        <button class="btn btn-primary" onclick="openModal('new-consulta-modal')">+ Nova Consulta</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr>
+            <th>Paciente</th><th>Data/Hora</th><th>Médico</th><th>Tipo</th><th>Status</th><th>Retorno</th><th>Ações</th>
+          </tr></thead>
+          <tbody id="consultas-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════════ MÉDICOS ══════════ -->
+    <div class="page" id="page-medicos">
+      <div class="flex justify-between items-center mb-4">
+        <div class="font-syne" style="font-size:20px;font-weight:700">Médicos da Clínica</div>
+      </div>
+      <div class="doctors-grid" id="doctors-grid"></div>
+    </div>
+
+    <!-- ══════════ TEMPLATES ══════════ -->
+    <div class="page" id="page-templates">
+      <div class="flex justify-between items-center mb-4">
+        <div>
+          <div class="font-syne" style="font-size:20px;font-weight:700">Templates de Mensagem</div>
+          <div class="text-muted text-sm">Estratégias SDR para cada etapa do funil</div>
+        </div>
+        <button class="btn btn-primary">+ Novo Template</button>
+      </div>
+      <div id="templates-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px"></div>
+    </div>
+
+    <!-- ══════════ MÉTRICAS ══════════ -->
+    <div class="page" id="page-metricas">
+      <div class="font-syne mb-6" style="font-size:20px;font-weight:700">Métricas & Performance</div>
+      <div class="stats-grid mb-6" id="metrics-stats"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Taxa de Conversão por Canal</div></div>
+          <div class="card-body"><div class="chart-wrap" style="height:220px"><canvas id="channelChart"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Performance de Reativação</div></div>
+          <div class="card-body"><div class="chart-wrap" style="height:220px"><canvas id="reactivationChart"></canvas></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- ─── OBJEÇÕES IA PAGE ─── -->
+  <div class="page" id="page-objecoes">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+      <div>
+        <div class="font-syne" style="font-size:20px;font-weight:700">🛡️ Quebra de Objeções — IA SDR</div>
+        <div style="font-size:13px;color:var(--text2);margin-top:4px">Cole a última resposta do cliente e receba estratégias de especialistas em vendas</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span style="font-size:11px;color:var(--text3)">Powered by</span>
+        <span style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:white;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;letter-spacing:0.3px">Claude AI</span>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+
+      <!-- LEFT: Input -->
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-header" style="padding:16px 18px 0">
+            <div class="card-title">📝 Contexto do Lead</div>
+          </div>
+          <div class="card-body" style="padding:16px 18px">
+            <div class="form-group" style="margin-bottom:12px">
+              <label>Lead (opcional)</label>
+              <select id="obj-lead-select" onchange="preencherContextoLead(this.value)">
+                <option value="">— Selecionar lead existente —</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:12px">
+              <label>Serviço de Interesse</label>
+              <select id="obj-servico">
+                <option value="reposicao_hormonal">💊 Reposição Hormonal</option>
+                <option value="tirzepatida">💉 Tirzepatida (Emagrecimento)</option>
+                <option value="implante_hormonal">🔩 Implante Hormonal (Pellets)</option>
+                <option value="soroterapia">🧪 Soroterapia / Vitaminas IV</option>
+                <option value="capilar">💈 Procedimentos Capilares (PRP/Transplante)</option>
+                <option value="ginecologico">🌸 Procedimentos Ginecológicos</option>
+                <option value="estetica">✨ Estética Avançada</option>
+                <option value="nutri">🥗 Nutrição Funcional</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label>Tempo de relacionamento</label>
+              <select id="obj-tempo">
+                <option value="primeiro_contato">Primeiro contato</option>
+                <option value="30_dias">~30 dias de conversa</option>
+                <option value="60_dias">~60 dias de conversa</option>
+                <option value="90_dias">90+ dias — lead antigo</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header" style="padding:16px 18px 0">
+            <div class="card-title">💬 Última Resposta do Cliente</div>
+          </div>
+          <div class="card-body" style="padding:16px 18px">
+            <div style="font-size:12px;color:var(--text3);margin-bottom:8px">Cole exatamente o que o cliente escreveu (WhatsApp, e-mail, etc.)</div>
+            <textarea id="obj-client-response" placeholder='Ex: "Achei bem caro, vou pensar mais um pouco..."
+Ex: "Não tenho tempo agora, tô muito corrida"
+Ex: "Preciso falar com meu marido antes"
+Ex: "Vou ver depois, to sem dinheiro no momento"' style="min-height:130px;font-size:13.5px;line-height:1.6;border:1px solid rgba(139,92,246,0.3);background:rgba(139,92,246,0.04)"></textarea>
+            
+            <div style="margin-top:12px;font-size:12px;color:var(--text3);margin-bottom:6px">Contexto adicional (histórico, tom da conversa...)</div>
+            <textarea id="obj-context" placeholder='Ex: "Lead de 60 dias, já recebeu tabela de preços, tom amigável mas esquivo"' style="min-height:60px;font-size:13px"></textarea>
+
+            <button onclick="gerarEstrategiaObjecao()" class="btn btn-primary" style="width:100%;margin-top:14px;padding:12px;font-size:14px;position:relative" id="btn-gerar-obj">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Gerar Estratégia de Quebra de Objeção
+            </button>
+          </div>
+        </div>
+
+        <!-- Objeções rápidas -->
+        <div class="card" style="margin-top:16px">
+          <div class="card-header" style="padding:14px 18px 0">
+            <div class="card-title" style="font-size:13px">⚡ Objeções Mais Comuns</div>
+          </div>
+          <div class="card-body" style="padding:12px 18px">
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <button onclick="preencherObjecao('Achei bem caro, não tô com condições agora.')" class="chip">💸 Está caro</button>
+              <button onclick="preencherObjecao('Preciso pensar melhor, me dá um tempo.')" class="chip">🤔 Preciso pensar</button>
+              <button onclick="preencherObjecao('Tenho que falar com meu marido/esposa antes de decidir.')" class="chip">👫 Consultar parceiro</button>
+              <button onclick="preencherObjecao('Estou muito ocupada agora, não tenho tempo para ir à clínica.')" class="chip">⏰ Sem tempo</button>
+              <button onclick="preencherObjecao('Vou esperar mais um pouco, não é prioridade agora.')" class="chip">📅 Não é prioridade</button>
+              <button onclick="preencherObjecao('Já fiz tratamento parecido antes e não funcionou.')" class="chip">😞 Já tentei antes</button>
+              <button onclick="preencherObjecao('Preciso pesquisar mais sobre o tratamento antes de decidir.')" class="chip">🔍 Quero pesquisar mais</button>
+              <button onclick="preencherObjecao('O plano de saúde não cobre? Então não consigo pagar.')" class="chip">🏥 Só com convênio</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: AI Response -->
+      <div>
+        <div class="card" style="border:1px solid rgba(139,92,246,0.2);background:rgba(139,92,246,0.03)">
+          <div class="card-header" style="padding:16px 18px 0;border-bottom:1px solid rgba(139,92,246,0.1)">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:32px;height:32px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px">🧠</div>
+              <div>
+                <div class="card-title" style="font-size:14px">Estratégia IA — Concer + Reis + Frazão</div>
+                <div style="font-size:11px;color:var(--text3)">Baseado nos 3 maiores especialistas em quebra de objeções do Brasil</div>
+              </div>
+            </div>
+          </div>
+          <div class="card-body" style="padding:18px">
+            <div id="obj-loading" style="display:none;text-align:center;padding:40px 20px">
+              <div style="font-size:32px;margin-bottom:12px;animation:spin 1s linear infinite">⚙️</div>
+              <div style="font-size:14px;color:var(--text2)">Analisando objeção e gerando estratégias...</div>
+              <div style="font-size:12px;color:var(--text3);margin-top:6px">Consultando Concer, Reis e Frazão</div>
+            </div>
+            
+            <div id="obj-empty" style="text-align:center;padding:40px 20px">
+              <div style="font-size:48px;margin-bottom:16px;filter:grayscale(0.3)">🎯</div>
+              <div style="font-size:15px;font-weight:600;margin-bottom:8px">Cole a resposta do cliente</div>
+              <div style="font-size:13px;color:var(--text2);line-height:1.6">A IA vai analisar a objeção real por trás das palavras e gerar estratégias personalizadas para o contexto da sua clínica.</div>
+              <div style="margin-top:16px;font-size:12px;color:var(--text3);font-style:italic">"A primeira objeção é quase sempre uma mentira defensiva" — Thiago Concer</div>
+            </div>
+
+            <div id="obj-result" style="display:none"></div>
+          </div>
+        </div>
+
+        <!-- Histórico -->
+        <div class="card" style="margin-top:16px">
+          <div class="card-header" style="padding:14px 18px 0">
+            <div class="card-title" style="font-size:13px">📚 Últimas Estratégias Geradas</div>
+          </div>
+          <div id="obj-history" style="padding:12px 18px">
+            <div style="font-size:13px;color:var(--text3);text-align:center;padding:16px 0">Nenhuma estratégia gerada ainda nesta sessão.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ─── NOTIFICATIONS PANEL ─── -->
+<div class="notif-panel" id="notif-panel">
+  <div class="notif-panel-header">
+    <span>Alertas Recentes</span>
+    <button class="modal-close" onclick="toggleNotifications()">✕</button>
+  </div>
+  <div class="notif-list" id="notif-list"></div>
+</div>
+
+<!-- ─── NEW LEAD MODAL ─── -->
+<div class="modal-overlay" id="new-lead-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Novo Lead</div>
+      <button class="modal-close" onclick="closeModal('new-lead-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="ai-panel mb-4">
+        <div class="ai-header">
+          <span class="ai-badge">✨ IA SDR</span>
+          <span style="font-size:12px;color:var(--text2)">Assistente de qualificação ativo</span>
+        </div>
+        <div class="ai-insight">
+          Com base nos últimos leads, leads vindos por <strong>indicação</strong> têm 3x mais chance de comparecer. Leads com interesse em <strong>primeira consulta</strong> convertidos na mesma semana do contato têm taxa 67% maior.
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Nome Completo *</label>
+          <input type="text" placeholder="Nome do paciente" id="new-name">
+        </div>
+        <div class="form-group">
+          <label>Telefone *</label>
+          <input type="tel" placeholder="(99) 99999-9999" id="new-phone">
+        </div>
+        <div class="form-group">
+          <label>WhatsApp</label>
+          <input type="tel" placeholder="(99) 99999-9999" id="new-whatsapp">
+        </div>
+        <div class="form-group">
+          <label>E-mail</label>
+          <input type="email" placeholder="email@exemplo.com" id="new-email">
+        </div>
+        <div class="form-group">
+          <label>Data de Nascimento</label>
+          <input type="date" id="new-birthdate">
+        </div>
+        <div class="form-group">
+          <label>Canal de Origem</label>
+          <select id="new-source">
+            <option value="whatsapp">WhatsApp</option>
+            <option value="instagram">Instagram</option>
+            <option value="indicacao">Indicação</option>
+            <option value="site">Site</option>
+            <option value="telefone">Telefone</option>
+            <option value="outros">Outros</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Detalhe da Origem</label>
+          <input type="text" placeholder="Ex: Indicado por Maria Silva, Anúncio Instagram Stories" id="new-source-detail">
+        </div>
+        <div class="form-group">
+          <label>Médico Preferido</label>
+          <select id="new-doctor">
+            <option value="">Sem preferência</option>
+            <option>Dr. Thiago Omena</option>
+            <option>Dra. Manuela Rocha</option>
+            <option>Dra. Tassiana Ribeiro</option>
+            <option>Dra. Paula Zanforlin</option>
+            <option>Dra. Camilla dos Anjos</option>
+            <option>Dra. Rosângela Coelho</option>
+            <option>Dr. Leandro Barreto</option>
+            <option>Dra. Melissa Parente</option>
+            <option>Dra. Raphaella Pontes</option>
+            <option>Dr. Clênio</option>
+            <option>Dr. Caio</option>
+            <option>Dra. Giovanna</option>
+            <option>Nutri Bárbara</option>
+            <option>Dr. Anderson</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tipo de Consulta</label>
+          <select id="new-consultation-type">
+            <option value="primeira_consulta">Primeira Consulta</option>
+            <option value="consulta_seguimento">Consulta de Seguimento</option>
+            <option value="retorno">Retorno</option>
+            <option value="avaliacao">Avaliação</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Queixa Principal / Motivo</label>
+          <textarea placeholder="Descreva o motivo da busca pelo serviço..." id="new-complaint"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Plano de Saúde</label>
+          <input type="text" placeholder="Ex: Unimed, Bradesco, Particular" id="new-insurance">
+        </div>
+        <div class="form-group">
+          <label>Horários Preferidos</label>
+          <input type="text" placeholder="Ex: Manhãs, Após 18h, Fins de semana" id="new-schedule">
+        </div>
+        <div class="form-group full">
+          <label>Temperatura Inicial</label>
+          <div class="flex gap-2">
+            <label style="flex:1;text-transform:none;font-size:13px;cursor:pointer">
+              <input type="radio" name="temp" value="quente"> 🔥 Quente — Quer marcar logo
+            </label>
+            <label style="flex:1;text-transform:none;font-size:13px;cursor:pointer">
+              <input type="radio" name="temp" value="morno" checked> 🌡️ Morno — Está considerando
+            </label>
+            <label style="flex:1;text-transform:none;font-size:13px;cursor:pointer">
+              <input type="radio" name="temp" value="frio"> ❄️ Frio — Só pesquisando
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('new-lead-modal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveLead()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polyline points="20 6 9 17 4 12"/></svg>
+        Salvar Lead
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── LEAD DETAIL PANEL ─── -->
+<div class="detail-panel" id="detail-panel">
+  <div id="detail-content"><!-- populated by JS --></div>
+</div>
+
+<!-- ─── MESSAGE MODAL ─── -->
+<div class="modal-overlay" id="message-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">💬 Enviar Mensagem</div>
+      <button class="modal-close" onclick="closeModal('message-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="msg-lead-info" style="margin-bottom:16px;padding:12px;background:var(--bg3);border-radius:10px;font-size:13.5px"></div>
+      
+      <div class="ai-panel mb-4">
+        <div class="ai-header">
+          <span class="ai-badge">🤖 IA</span>
+          <span style="font-size:12px;color:var(--text2)" id="ai-context-label">Análise de contexto</span>
+        </div>
+        <div class="ai-insight" id="ai-message-insight">Carregando análise...</div>
+        <div class="ai-actions">
+          <button class="ai-action-btn" onclick="useAiSuggestion('quebra_objecao')">⚡ Quebrar objeção</button>
+          <button class="ai-action-btn" onclick="useAiSuggestion('urgencia')">🔥 Criar urgência</button>
+          <button class="ai-action-btn" onclick="useAiSuggestion('relacionamento')">💙 Relacionamento</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px">
+        <label style="margin-bottom:8px;display:block">Escolher Template</label>
+        <div class="template-list" id="template-selector"></div>
+      </div>
+
+      <label style="margin-bottom:8px;display:block">Mensagem</label>
+      <div class="message-preview" id="msg-preview" contenteditable="true">Selecione um template acima ou escreva sua mensagem...</div>
+
+      <div class="flex gap-2">
+        <select style="flex:1;font-size:13px">
+          <option>📱 WhatsApp</option>
+          <option>📞 Ligação</option>
+          <option>📧 E-mail</option>
+        </select>
+        <input type="datetime-local" style="flex:1;font-size:13px" title="Agendar envio">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('message-modal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Enviar
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA LAYER (Mock para demonstração — substituir por Supabase)
+// ═══════════════════════════════════════════════
+
+const DOCTORS = [
+  { id: 1,  name: 'Dr. Thiago Omena',    specialty: 'Medicina Esportiva · Reposição Hormonal · Emagrecimento · Longevidade', initials: 'TO', color: '#6366f1', leads: 28, active: 21, tag: 'Carro-chefe' },
+  { id: 2,  name: 'Dra. Manuela Rocha',  specialty: 'Reposição Hormonal · Obesidade · Emagrecimento · Lipedema · Longevidade', initials: 'MR', color: '#ec4899', leads: 34, active: 26, tag: 'Carro-chefe' },
+  { id: 3,  name: 'Dra. Tassiana Ribeiro', specialty: 'Reposição Hormonal · Longevidade', initials: 'TR', color: '#8b5cf6', leads: 22, active: 18, tag: '' },
+  { id: 4,  name: 'Dra. Paula Zanforlin', specialty: 'Psiquiatria · Reposição Hormonal', initials: 'PZ', color: '#14b8a6', leads: 19, active: 15, tag: '' },
+  { id: 5,  name: 'Dra. Camilla dos Anjos', specialty: 'Ginecologia e Obstetrícia · Reposição Hormonal · Longevidade', initials: 'CA', color: '#f43f5e', leads: 17, active: 12, tag: '' },
+  { id: 6,  name: 'Dra. Rosângela Coelho', specialty: 'Ginecologia e Obstetrícia · Reposição Hormonal · Longevidade', initials: 'RC', color: '#f97316', leads: 14, active: 11, tag: '' },
+  { id: 7,  name: 'Dr. Leandro Barreto',  specialty: 'Neurocirurgia · Neurologia · Reposição Hormonal · Longevidade', initials: 'LB', color: '#ef4444', leads: 11, active: 8, tag: '' },
+  { id: 8,  name: 'Dra. Melissa Parente', specialty: 'Reposição Hormonal · Longevidade', initials: 'MP', color: '#a855f7', leads: 12, active: 9, tag: '' },
+  { id: 9,  name: 'Dra. Raphaella Pontes', specialty: 'Reposição Hormonal · Longevidade', initials: 'RP', color: '#0ea5e9', leads: 21, active: 17, tag: '' },
+  { id: 10, name: 'Dr. Clênio',           specialty: 'Cardiologia · Reposição Hormonal · Longevidade', initials: 'DC', color: '#06b6d4', leads: 9, active: 7, tag: '' },
+  { id: 11, name: 'Dr. Caio',             specialty: 'Reposição Hormonal · Longevidade', initials: 'DC', color: '#f59e0b', leads: 18, active: 14, tag: '' },
+  { id: 12, name: 'Dra. Giovanna',        specialty: 'Reposição Hormonal · Longevidade', initials: 'DG', color: '#84cc16', leads: 15, active: 11, tag: '' },
+  { id: 13, name: 'Nutri Bárbara',        specialty: 'Nutrição · Nutricionista Renomada', initials: 'NB', color: '#22c55e', leads: 31, active: 24, tag: '' },
+  { id: 14, name: 'Dr. Anderson',         specialty: 'Reposição Hormonal · Longevidade · Procedimentos Capilares', initials: 'DA', color: '#3b82f6', leads: 16, active: 13, tag: '' },
+];
+
+const STATUSES = {
+  novo: { label: 'Novo', color: '#6366f1', bg: 'rgba(99,102,241,0.12)' },
+  contatado: { label: 'Contatado', color: '#f59e0b', bg: 'rgba(245,158,11,0.12)' },
+  qualificado: { label: 'Qualificado', color: '#8b5cf6', bg: 'rgba(139,92,246,0.12)' },
+  agendado: { label: 'Agendado', color: '#14b8a6', bg: 'rgba(20,184,166,0.12)' },
+  compareceu: { label: 'Compareceu', color: '#22c55e', bg: 'rgba(34,197,94,0.12)' },
+  em_tratamento: { label: 'Em Tratamento', color: '#06b6d4', bg: 'rgba(6,182,212,0.12)' },
+  ocioso_30: { label: '30d Ocioso', color: '#f59e0b', bg: 'rgba(245,158,11,0.12)' },
+  ocioso_60: { label: '60d Ocioso', color: '#f97316', bg: 'rgba(249,115,22,0.12)' },
+  ocioso_90: { label: '90d CRÍTICO', color: '#f43f5e', bg: 'rgba(244,63,94,0.12)' },
+  perdido: { label: 'Perdido', color: '#5c6478', bg: 'rgba(92,100,120,0.12)' },
+  reativado: { label: 'Reativado', color: '#ec4899', bg: 'rgba(236,72,153,0.12)' },
+};
+
+const LEADS = [
+  { id: 1,  name: 'Ana Carolina Silva',    phone: '(82) 99821-4432', status: 'ocioso_90', doctor: DOCTORS[1],  temp: 'quente', score: 72, days_inactive: 94,  source: 'indicacao', complaint: 'Implante hormonal + emagrecimento',                   interest: 'implante_hormonal',    next_contact: '2025-01-20', last_interaction: 'Demonstrou interesse no implante mas disse que ia verificar valores com o marido' },
+  { id: 2,  name: 'Roberto Mendes',         phone: '(82) 98734-2211', status: 'ocioso_90', doctor: DOCTORS[0],  temp: 'morno', score: 45, days_inactive: 91,  source: 'instagram', complaint: 'Fadiga, baixo rendimento, reposição hormonal masculina', interest: 'reposicao_hormonal',   next_contact: '2025-01-20', last_interaction: 'Não respondeu ao último WhatsApp após receber tabela de preços' },
+  { id: 3,  name: 'Fernanda Costa Braga',   phone: '(82) 99653-7788', status: 'ocioso_90', doctor: DOCTORS[1],  temp: 'frio',  score: 23, days_inactive: 103, source: 'site',      complaint: 'Tirzepatida — emagrecimento + lipedema',              interest: 'tirzepatida',          next_contact: '2025-01-20', last_interaction: 'Ligou perguntando preço da tirzepatida, sumiu depois' },
+  { id: 4,  name: 'Marcos Vinícius Pinto',  phone: '(82) 98822-5599', status: 'ocioso_60', doctor: DOCTORS[0],  temp: 'morno', score: 55, days_inactive: 67,  source: 'indicacao', complaint: 'Emagrecimento + soroterapia + check hormonal',           interest: 'tirzepatida',          next_contact: '2025-01-22', last_interaction: 'Disse que voltaria a falar quando tivesse tempo livre' },
+  { id: 5,  name: 'Juliana Ferreira',        phone: '(82) 99114-8823', status: 'ocioso_60', doctor: DOCTORS[4],  temp: 'quente', score: 68, days_inactive: 62, source: 'whatsapp',  complaint: 'Implante hormonal + ginecologia estética',               interest: 'implante_hormonal',    next_contact: '2025-01-22', last_interaction: 'Queria horário após 18h, sem disponibilidade na época' },
+  { id: 6,  name: 'Carlos Eduardo Lima',     phone: '(82) 98956-3341', status: 'ocioso_30', doctor: DOCTORS[9],  temp: 'morno', score: 48, days_inactive: 35,  source: 'instagram', complaint: 'Soroterapia energética + vitaminas IM',                  interest: 'soroterapia',          next_contact: '2025-01-25', last_interaction: 'Perguntou se o plano cobre soroterapia' },
+  { id: 7,  name: 'Beatriz Santos',          phone: '(82) 99237-6612', status: 'agendado',  doctor: DOCTORS[1],  temp: 'quente', score: 82, days_inactive: 2,   source: 'indicacao', complaint: 'Reposição hormonal feminina + emagrecimento',            interest: 'reposicao_hormonal',   next_contact: '2025-01-23', last_interaction: 'Agendou para quinta-feira 14h com Dra. Manuela' },
+  { id: 8,  name: 'Thiago Nascimento',       phone: '(82) 98445-9923', status: 'qualificado', doctor: DOCTORS[12], temp: 'quente', score: 78, days_inactive: 4, source: 'site',    complaint: 'Tirzepatida + acompanhamento nutricional',              interest: 'tirzepatida',          next_contact: '2025-01-24', last_interaction: 'Muito interessado, pediu valores do protocolo completo' },
+  { id: 9,  name: 'Patrícia Oliveira',       phone: '(82) 99876-1234', status: 'em_tratamento', doctor: DOCTORS[4], temp: 'quente', score: 91, days_inactive: 0, source: 'indicacao', complaint: 'Reposição hormonal feminina — acompanhamento',       interest: 'reposicao_hormonal',   next_contact: '2025-02-10', last_interaction: 'Renovação do implante agendada, muito satisfeita com resultado' },
+  { id: 10, name: 'Rafael Souza',            phone: '(82) 98123-4567', status: 'novo',      doctor: DOCTORS[13], temp: 'morno', score: 35, days_inactive: 1,   source: 'whatsapp',  complaint: 'Procedimento capilar PRP + reposição hormonal masculina', interest: 'capilar',            next_contact: '2025-01-21', last_interaction: 'Primeiro contato via WhatsApp, indicado pelo irmão' },
+  { id: 11, name: 'Amanda Rodrigues',        phone: '(82) 99543-8821', status: 'contatado', doctor: DOCTORS[7],  temp: 'frio',  score: 30, days_inactive: 12,  source: 'instagram', complaint: 'Reposição hormonal + anti-aging + longevidade',          interest: 'reposicao_hormonal',   next_contact: '2025-01-26', last_interaction: 'Visualizou mensagem mas não respondeu' },
+  { id: 12, name: 'Bruno Almeida',           phone: '(82) 98765-4321', status: 'nao_compareceu', doctor: DOCTORS[0], temp: 'morno', score: 52, days_inactive: 8, source: 'site', complaint: 'Implante hormonal masculino + longevidade',           interest: 'implante_hormonal',    next_contact: '2025-01-21', last_interaction: 'No-show na consulta de ontem com Dr. Thiago, tentando reagendar' },
+];
+
+const ALERTS = [
+  { id: 1, lead: LEADS[0], type: 'ociosidade_90', priority: 'urgente', title: '🚨 Ana Carolina — 94 dias sem contato', message: 'Lead quente (score 72) interessada em implante hormonal. Silenciosa há 94 dias após receber valores. Última chance antes de perder definitivamente.', action: 'Ligar agora. Se não atender, áudio no WhatsApp: "Ana, sei que o valor pode ter pesado. Mas tenho uma condição especial que quero te mostrar. Você merece se sentir bem!"' },
+  { id: 2, lead: LEADS[1], type: 'ociosidade_90', priority: 'urgente', title: '🚨 Roberto Mendes — 91 dias sem contato', message: 'Lead masculino com queixa de fadiga e baixo rendimento. Sumiu após ver tabela de reposição hormonal. Objeção provavelmente de preço.', action: 'Abordar pelo resultado, não pelo preço: "Roberto, quanto energia e qualidade de vida você está deixando de ter todo dia que adia isso?" Use ancoragem de custo da inação.' },
+  { id: 3, lead: LEADS[2], type: 'ociosidade_90', priority: 'urgente', title: '🚨 Fernanda Costa — 103 dias — CRÍTICO', message: 'Interessada em tirzepatida. Perguntou preço e sumiu. Objeção clara de valor — não entendeu o ROI do tratamento.', action: 'Enviar comparativo: custo do tratamento vs. custo de dietas que não funcionam + impacto na saúde a longo prazo. Template Quebra Objeção — Preço.' },
+  { id: 4, lead: LEADS[3], type: 'ociosidade_60', priority: 'alta', title: '⚠️ Marcos Vinícius — 67 dias', message: 'Interesse em tirzepatida + soroterapia. Disse "quando tiver tempo" — clássica objeção de adiamento.', action: 'Urgência clínica: "Marcos, a tirzepatida tem lista de espera e doses limitadas. Posso reservar a sua para essa semana?" Scarcity + ancoragem de resultado.' },
+  { id: 5, lead: LEADS[4], type: 'ociosidade_60', priority: 'alta', title: '⚠️ Juliana Ferreira — 62 dias', message: 'Lead quente! Score 68. Quer implante hormonal + ginecologia estética. Sumiu por indisponibilidade de horário noturno.', action: 'Verificar agenda agora. Se tiver 18h disponível, notificar imediatamente. Alta probabilidade de fechar na hora.' },
+  { id: 6, lead: LEADS[5], type: 'ociosidade_30', priority: 'media', title: '🟡 Carlos Eduardo — 35 dias', message: 'Soroterapia energética + vitaminas IM. Perguntou sobre convênio — provável resistência de valor.', action: 'Informar que soroterapia é particular (a maioria dos convênios não cobre). Mas: "O resultado que você vai sentir já na primeira sessão não tem preço, Carlos. Posso te explicar?"' },
+  { id: 7, lead: LEADS[11], type: 'no_show_followup', priority: 'media', title: '📅 Bruno Almeida — No-show ontem', message: 'Não compareceu à consulta de implante hormonal. Histórico limpo — provavelmente imprevisto.', action: 'Reagendar com gentileza. Lembrar que implante hormonal tem janela ideal no ciclo hormonal — criar motivação clínica para não adiar.' },
+];
+
+const TEMPLATES = [
+  { name: 'Primeiro Contato Caloroso', category: 'primeiro_contato', channel: 'WhatsApp', trigger: 'novo_lead', uses: 142, rate: 67, content: 'Olá, {{nome}}! 😊 Aqui é {{sdr_nome}} da Clínica. Vi que você entrou em contato conosco e gostaria de entender como podemos te ajudar com {{assunto_anterior}}.\n\nSomos especializados em reposição hormonal, bem-estar e estética — e nossos resultados falam por si.\n\nVocê tem 2 minutinhos para conversarmos?' },
+  { name: 'Reativação Suave — 30 dias', category: 'reativacao', channel: 'WhatsApp', trigger: 'ocioso_30', uses: 89, rate: 43, content: 'Oi, {{nome}}! Tudo bem? 💙\n\nPercebi que faz um tempo que não conversamos. Lembrei de você e queria saber como está se sentindo.\n\nVocê tinha interesse em {{assunto_anterior}}. Esse cuidado com você mesmo ainda está nos seus planos?' },
+  { name: 'Reativação Urgência — 60 dias', category: 'reativacao', channel: 'WhatsApp', trigger: 'ocioso_60', uses: 67, rate: 31, content: 'Olá, {{nome}}! 🌟\n\nSei que a rotina é corrida, mas seu bem-estar não pode esperar! Faz 2 meses que não conseguimos conversar.\n\nTemos horários disponíveis essa semana com {{medico_preferido}} especialmente para {{assunto_anterior}}. Posso verificar o melhor horário pra você?' },
+  { name: 'Reativação Impacto — 90 dias', category: 'reativacao', channel: 'WhatsApp', trigger: 'ocioso_90', uses: 34, rate: 18, content: '{{nome}}, olá! Aqui é {{sdr_nome}} da Clínica novamente.\n\nJá faz 3 meses desde nosso último contato e não consigo deixar de pensar na sua saúde hormonal.\n\nSei que às vezes alguns obstáculos aparecem no caminho. Seria o valor? A disponibilidade de horário? Me conta, quero genuinamente ajudar você a se sentir bem de novo! 💙' },
+  { name: 'Follow-up No-Show', category: 'reengajamento', channel: 'WhatsApp', trigger: 'no_show', uses: 55, rate: 72, content: 'Oi, {{nome}}! Percebi que hoje não conseguiu vir para sua consulta com {{medico}}.\n\nSem problema! Acontece. 😊\n\nPosso reagendar para você? O tratamento que planejamos vai fazer muita diferença na sua qualidade de vida!' },
+  { name: 'Quebra Objeção — Preço', category: 'quebra_objecao', channel: 'WhatsApp', trigger: 'objecao_preco', uses: 78, rate: 52, content: '{{nome}}, entendo completamente. Investir na própria saúde exige planejamento!\n\nQuero te mostrar algo: o custo de NÃO tratar seu desequilíbrio hormonal (cansaço, ganho de peso, queda de cabelo, falta de libido) é muito maior que o tratamento.\n\nTemos opções:\n✅ Parcelamento sem juros\n✅ Pacotes com desconto progressivo\n\nQuanto você conseguiria investir mensalmente em se sentir bem? 💪' },
+  { name: 'Quebra Objeção — Sem Tempo', category: 'quebra_objecao', channel: 'WhatsApp', trigger: 'objecao_tempo', uses: 61, rate: 48, content: '{{nome}}, sei que sua rotina é intensa! Por isso trabalhamos com horários flexíveis. 😊\n\nHorários disponíveis:\n🌅 Manhã cedo: 7h30 e 8h\n🌆 Final do dia: 18h e 18h30\n📅 Sábados de manhã\n\nA aplicação de soroterapia, por exemplo, leva apenas 40 min. Qual encaixa na sua semana?' },
+  { name: 'Tirzepatida — Interesse', category: 'primeiro_contato', channel: 'WhatsApp', trigger: 'tirzepatida', uses: 91, rate: 58, content: 'Olá, {{nome}}! 🎯\n\nVi que você tem interesse na Tirzepatida. Que ótima escolha — é o tratamento mais eficaz de emagrecimento da atualidade!\n\nNossa equipe tem protocolo médico completo e acompanhamento personalizado. Os resultados médios são de 15-20% de redução de peso em 6 meses.\n\nPosso te enviar mais detalhes do nosso protocolo?' },
+  { name: 'Mensagem de Aniversário', category: 'relacionamento', channel: 'WhatsApp', trigger: 'aniversario', uses: 203, rate: 38, content: '🎂 Feliz Aniversário, {{nome}}!\n\nEm nome de toda a equipe da Clínica, desejamos um dia especial e muita saúde!\n\nComo presente, preparamos uma condição especial para você começar ou continuar seu cuidado este ano. Me chame quando quiser saber mais! 🎁' },
+];
+
+// State
+let currentLead = null;
+let currentFilter = 'all';
+let leadsData = [...LEADS];
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  
+  document.getElementById('page-' + page).classList.add('active');
+  
+  const titles = { dashboard: 'Dashboard', alerts: 'Central de Alertas', leads: 'Leads', pipeline: 'Pipeline', ociosos: 'Leads Ociosos', consultas: 'Consultas', medicos: 'Médicos', templates: 'Templates', metricas: 'Métricas', objecoes: '🛡️ Quebra de Objeções — IA SDR' };
+  document.getElementById('page-title').textContent = titles[page] || page;
+  
+  event?.target?.closest('.nav-item')?.classList.add('active');
+  
+  // Render page-specific content
+  if (page === 'leads') renderLeads();
+  if (page === 'pipeline') renderKanban();
+  if (page === 'alerts') renderAlertsFull();
+  if (page === 'ociosos') renderOciosos();
+  if (page === 'medicos') renderDoctors();
+  if (page === 'templates') renderTemplates();
+  if (page === 'metricas') renderMetrics();
+  if (page === 'consultas') renderConsultas();
+  if (page === 'objecoes') populateLeadSelect();
+}
+
+// ═══════════════════════════════════════════════
+// DASHBOARD RENDER
+// ═══════════════════════════════════════════════
+
+function renderDashboard() {
+  renderAlertsFeed();
+  renderContactSchedule();
+  renderDoctorBars();
+  renderLeadsChart();
+}
+
+function renderAlertsFeed() {
+  const feed = document.getElementById('alerts-feed');
+  const top5 = ALERTS.slice(0, 5);
+  feed.innerHTML = top5.map(a => `
+    <div class="alert-item" onclick="openLeadDetail(${a.lead.id})">
+      <div class="alert-priority-dot priority-${a.priority}"></div>
+      <div class="alert-content">
+        <div class="alert-title">${a.title}</div>
+        <div class="alert-meta">${a.action.substring(0, 70)}...</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+        <span class="badge" style="background:${priorityColor(a.priority)};color:white;font-size:10px">${a.priority}</span>
+        <button onclick="event.stopPropagation();openMessage(${a.lead.id})" style="background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2);color:var(--indigo2);padding:3px 8px;border-radius:6px;font-size:11px;cursor:pointer;font-family:inherit">Reagir</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function priorityColor(p) {
+  return { urgente: '#f43f5e', alta: '#f97316', media: '#f59e0b', baixa: '#22c55e' }[p] || '#6366f1';
+}
+
+function renderContactSchedule() {
+  const today = [
+    { time: '09:30', name: 'Beatriz Santos', action: 'Confirmação de consulta amanhã', channel: '📱', temp: 'quente' },
+    { time: '10:00', name: 'Carlos Eduardo Lima', action: 'Follow-up — 35 dias sem resposta', channel: '📱', temp: 'morno' },
+    { time: '14:00', name: 'Bruno Almeida', action: 'Reagendar após no-show', channel: '📞', temp: 'morno' },
+    { time: '16:30', name: 'Thiago Nascimento', action: 'Envio de proposta e valores', channel: '📱', temp: 'quente' },
+    { time: '17:00', name: 'Amanda Rodrigues', action: 'Segundo contato — sem resposta', channel: '📱', temp: 'frio' },
+  ];
+  
+  const el = document.getElementById('contacts-schedule');
+  el.innerHTML = today.map(c => `
+    <div class="alert-item">
+      <div style="font-size:12px;font-weight:600;color:var(--text3);min-width:40px">${c.time}</div>
+      <div style="width:8px;height:8px;border-radius:50%;background:${c.temp === 'quente' ? 'var(--red)' : c.temp === 'morno' ? 'var(--amber)' : 'var(--sky)'};flex-shrink:0;margin-top:5px"></div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:500">${c.name}</div>
+        <div style="font-size:12px;color:var(--text2)">${c.channel} ${c.action}</div>
+      </div>
+      <button onclick="openMessage(1)" style="background:transparent;border:1px solid var(--border);color:var(--text2);padding:4px 10px;border-radius:8px;cursor:pointer;font-size:12px;font-family:inherit">Msg</button>
+    </div>
+  `).join('');
+}
+
+function renderDoctorBars() {
+  const el = document.getElementById('doctor-performance-bars');
+  const top6 = DOCTORS.slice(0, 6);
+  el.innerHTML = top6.map(d => {
+    const rate = Math.round((d.active / d.leads) * 100);
+    return `
+    <div class="perf-bar">
+      <div class="perf-bar-header">
+        <span style="display:flex;align-items:center;gap:8px">
+          <span class="avatar" style="width:24px;height:24px;font-size:10px;background:${d.color}">${d.initials}</span>
+          ${d.name}
+        </span>
+        <span style="color:var(--text2);font-size:12px">${d.active}/${d.leads} ativos · ${rate}%</span>
+      </div>
+      <div class="perf-bar-track">
+        <div class="perf-bar-fill" style="width:${rate}%;background:${d.color}"></div>
+      </div>
+    </div>
+  `}).join('');
+}
+
+function renderLeadsChart() {
+  const ctx = document.getElementById('leadsChart');
+  if (!ctx) return;
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5'],
+      datasets: [
+        { label: 'Novos Leads', data: [12, 19, 8, 15, 22], borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.08)', tension: 0.4, fill: true, pointBackgroundColor: '#6366f1', pointRadius: 4 },
+        { label: 'Reativados', data: [4, 7, 3, 9, 8], borderColor: '#ec4899', backgroundColor: 'rgba(236,72,153,0.05)', tension: 0.4, fill: true, pointBackgroundColor: '#ec4899', pointRadius: 4 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#9ba3b8', font: { size: 11 }, boxWidth: 12 } } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#5c6478', font: { size: 11 } } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#5c6478', font: { size: 11 } } }
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════
+// LEADS
+// ═══════════════════════════════════════════════
+
+function renderLeads(filter = 'all', search = '') {
+  let data = [...leadsData];
+  if (filter !== 'all') {
+    if (filter === 'ocioso') data = data.filter(l => l.status.includes('ocioso'));
+    else if (filter === 'quente') data = data.filter(l => l.temp === 'quente');
+    else if (filter === 'morno') data = data.filter(l => l.temp === 'morno');
+    else if (filter === 'frio') data = data.filter(l => l.temp === 'frio');
+    else if (filter === 'agendado') data = data.filter(l => l.status === 'agendado');
+  }
+  if (search) data = data.filter(l => l.name.toLowerCase().includes(search.toLowerCase()) || l.phone.includes(search));
+  
+  const tbody = document.getElementById('leads-tbody');
+  tbody.innerHTML = data.map(l => {
+    const s = STATUSES[l.status] || STATUSES.novo;
+    const scoreColor = l.score >= 70 ? 'var(--green)' : l.score >= 40 ? 'var(--amber)' : 'var(--red)';
+    return `
+    <tr onclick="openLeadDetail(${l.id})">
+      <td>
+        <div class="lead-name">
+          <div class="avatar" style="background:${l.doctor.color}">${l.doctor.initials}</div>
+          <div>
+            <div>${l.name}</div>
+            <div style="font-size:12px;color:var(--text3)">${l.phone}</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <span class="status-badge" style="background:${s.bg};color:${s.color}">
+          <span style="width:6px;height:6px;border-radius:50%;background:${s.color};display:inline-block"></span>
+          ${s.label}
+        </span>
+      </td>
+      <td style="font-size:13px;color:var(--text2)">${l.doctor.name}</td>
+      <td class="temp-badge">
+        ${l.temp === 'quente' ? '🔥 Quente' : l.temp === 'morno' ? '🌡️ Morno' : '❄️ Frio'}
+      </td>
+      <td>
+        <div class="score-bar">
+          <div class="score-track"><div class="score-fill" style="width:${l.score}%;background:${scoreColor}"></div></div>
+          <span style="font-size:12px;font-weight:600;color:${scoreColor}">${l.score}</span>
+        </div>
+      </td>
+      <td>
+        <span style="color:${l.days_inactive > 60 ? 'var(--red)' : l.days_inactive > 30 ? 'var(--amber)' : 'var(--green)'}; font-size:13px;font-weight:500">
+          ${l.days_inactive === 0 ? '—' : l.days_inactive + 'd'}
+        </span>
+      </td>
+      <td style="font-size:12.5px;color:var(--text2)">${l.next_contact || '—'}</td>
+      <td>
+        <div class="flex gap-2" onclick="event.stopPropagation()">
+          <button onclick="openMessage(${l.id})" title="Enviar mensagem" style="background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2);color:var(--indigo2);padding:5px 10px;border-radius:7px;cursor:pointer;font-size:12px;font-family:inherit">💬</button>
+          <button onclick="openLeadDetail(${l.id})" title="Ver detalhes" style="background:var(--bg3);border:1px solid var(--border);color:var(--text2);padding:5px 10px;border-radius:7px;cursor:pointer;font-size:12px;font-family:inherit">Ver</button>
+        </div>
+      </td>
+    </tr>
+  `}).join('');
+}
+
+function filterLeads(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('#page-leads .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderLeads(f);
+}
+
+// ═══════════════════════════════════════════════
+// PIPELINE KANBAN
+// ═══════════════════════════════════════════════
+
+function renderKanban() {
+  const columns = [
+    { key: 'novo', label: 'Novos', color: 'var(--indigo)', leads: leadsData.filter(l => l.status === 'novo') },
+    { key: 'contatado', label: 'Em Contato', color: 'var(--amber)', leads: leadsData.filter(l => l.status === 'contatado') },
+    { key: 'qualificado', label: 'Qualificados', color: 'var(--violet)', leads: leadsData.filter(l => l.status === 'qualificado') },
+    { key: 'agendado', label: 'Agendados', color: 'var(--teal)', leads: leadsData.filter(l => l.status === 'agendado') },
+    { key: 'compareceu', label: 'Compareceu', color: 'var(--green)', leads: leadsData.filter(l => l.status === 'compareceu') },
+    { key: 'em_tratamento', label: 'Em Tratamento', color: 'var(--sky)', leads: leadsData.filter(l => l.status === 'em_tratamento') },
+    { key: 'ocioso', label: 'Ociosos', color: 'var(--orange)', leads: leadsData.filter(l => l.status.includes('ocioso')) },
+    { key: 'reativado', label: 'Reativados', color: 'var(--pink)', leads: leadsData.filter(l => l.status === 'reativado') },
+  ];
+  
+  const board = document.getElementById('kanban-board');
+  board.style.gridTemplateColumns = 'repeat(4, 1fr)';
+  board.innerHTML = columns.map(col => `
+    <div class="kanban-col">
+      <div class="kanban-col-header">
+        <div class="kanban-col-title">
+          <span style="width:8px;height:8px;border-radius:50%;background:${col.color}"></span>
+          ${col.label}
+        </div>
+        <span class="kanban-count">${col.leads.length}</span>
+      </div>
+      <div class="kanban-body">
+        ${col.leads.length === 0 ? '<div class="empty-state" style="padding:20px"><div class="empty-icon" style="font-size:24px">📭</div><div class="empty-text" style="font-size:12px">Nenhum lead</div></div>' :
+          col.leads.map(l => `
+          <div class="kanban-card" onclick="openLeadDetail(${l.id})">
+            <div class="kanban-card-name">${l.name}</div>
+            <div class="kanban-card-meta">
+              <span style="background:${l.doctor.color}22;color:${l.doctor.color};padding:2px 6px;border-radius:4px;font-size:11px">${l.doctor.initials}</span>
+              <span>${l.temp === 'quente' ? '🔥' : l.temp === 'morno' ? '🌡️' : '❄️'}</span>
+              ${l.days_inactive > 0 ? `<span style="color:${l.days_inactive > 60 ? 'var(--red)' : 'var(--amber)'};font-size:11px">${l.days_inactive}d</span>` : ''}
+              <span style="font-size:11px;color:var(--text3)">Score: ${l.score}</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════
+// ALERTS FULL
+// ═══════════════════════════════════════════════
+
+function renderAlertsFull(filter = 'all') {
+  let data = filter === 'all' ? ALERTS : ALERTS.filter(a => a.priority === filter);
+  const el = document.getElementById('alerts-full-list');
+  el.innerHTML = data.map(a => `
+    <div style="padding:20px;border-bottom:1px solid var(--border);display:flex;gap:14px;transition:background 0.2s;cursor:pointer" onmouseenter="this.style.background='var(--bg3)'" onmouseleave="this.style.background=''" onclick="openLeadDetail(${a.lead.id})">
+      <div class="alert-priority-dot priority-${a.priority}" style="margin-top:4px;width:10px;height:10px"></div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px">
+          <div>
+            <div style="font-weight:600;font-size:14px;margin-bottom:3px">${a.title}</div>
+            <span class="badge" style="background:${priorityColor(a.priority)};color:white;font-size:10px">${a.priority.toUpperCase()}</span>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="event.stopPropagation();openMessage(${a.lead.id})" class="btn btn-primary" style="font-size:12px;padding:6px 12px">💬 Reagir</button>
+            <button onclick="event.stopPropagation()" class="btn btn-ghost" style="font-size:12px;padding:6px 12px">✓ Visto</button>
+          </div>
+        </div>
+        <div style="font-size:13.5px;color:var(--text2);margin-bottom:10px;line-height:1.5">${a.message}</div>
+        <div style="background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.15);border-radius:8px;padding:10px 12px">
+          <span style="font-size:11px;font-weight:600;color:var(--indigo2);text-transform:uppercase;letter-spacing:0.5px">✨ Ação Sugerida (IA SDR)</span>
+          <div style="font-size:13px;color:var(--text);margin-top:5px">${a.action}</div>
+        </div>
+      </div>
+    </div>
+  `).join('') || '<div class="empty-state" style="padding:40px"><div class="empty-icon">🎉</div><div class="empty-text">Nenhum alerta nessa prioridade</div></div>';
+}
+
+function filterAlerts(f, el) {
+  document.querySelectorAll('#page-alerts .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderAlertsFull(f === 'all' ? 'all' : f);
+}
+
+// ═══════════════════════════════════════════════
+// OCIOSOS
+// ═══════════════════════════════════════════════
+
+function renderOciosos() {
+  const ociosos = leadsData.filter(l => l.status.includes('ocioso')).sort((a, b) => b.days_inactive - a.days_inactive);
+  const el = document.getElementById('ociosos-list');
+  
+  el.innerHTML = ociosos.map(l => {
+    const urgency = l.days_inactive >= 90 ? { label: 'CRÍTICO', color: 'var(--red)', bg: 'rgba(244,63,94,0.08)', border: 'rgba(244,63,94,0.2)' }
+      : l.days_inactive >= 60 ? { label: 'ALTA', color: 'var(--orange)', bg: 'rgba(249,115,22,0.06)', border: 'rgba(249,115,22,0.15)' }
+      : { label: 'MÉDIA', color: 'var(--amber)', bg: 'rgba(245,158,11,0.06)', border: 'rgba(245,158,11,0.15)' };
+    
+    const alert = ALERTS.find(a => a.lead.id === l.id);
+    
+    return `
+    <div style="background:${urgency.bg};border:1px solid ${urgency.border};border-radius:var(--radius);padding:20px;margin-bottom:14px">
+      <div style="display:flex;align-items:flex-start;gap:16px">
+        <div class="avatar" style="background:${l.doctor.color};width:44px;height:44px;font-size:14px;flex-shrink:0">${l.doctor.initials}</div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+            <div style="font-weight:600;font-size:15px">${l.name}</div>
+            <span class="badge" style="background:${urgency.color};color:white;font-size:10px">${urgency.label}</span>
+            <span style="font-size:12px;color:${urgency.color};font-weight:600">${l.days_inactive} dias sem contato</span>
+          </div>
+          <div style="font-size:13px;color:var(--text2);margin-bottom:8px">${l.doctor.name} · ${l.source} · ${l.temp === 'quente' ? '🔥 Quente' : l.temp === 'morno' ? '🌡️ Morno' : '❄️ Frio'}</div>
+          <div style="font-size:13px;color:var(--text2);font-style:italic;margin-bottom:12px">"${l.last_interaction}"</div>
+          ${alert ? `
+          <div style="background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.12);border-radius:8px;padding:10px 12px;margin-bottom:12px">
+            <div style="font-size:11px;font-weight:600;color:var(--indigo2);margin-bottom:4px">🤖 ESTRATÉGIA IA SDR</div>
+            <div style="font-size:12.5px;color:var(--text)">${alert.action}</div>
+          </div>` : ''}
+          <div class="flex gap-2">
+            <button onclick="openMessage(${l.id})" class="btn btn-primary" style="font-size:12.5px">💬 Enviar Mensagem</button>
+            <button class="btn btn-ghost" style="font-size:12.5px" onclick="openLeadDetail(${l.id})">📋 Ver Histórico</button>
+            <button class="btn btn-ghost" style="font-size:12.5px;color:var(--green);border-color:rgba(34,197,94,0.3)" onclick="markReactivated(${l.id})">✅ Reativado!</button>
+            <button class="btn btn-ghost" style="font-size:12.5px;color:var(--text3)" onclick="markLost(${l.id})">✗ Marcar Perdido</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `}).join('');
+}
+
+// ═══════════════════════════════════════════════
+// DOCTORS
+// ═══════════════════════════════════════════════
+
+function renderDoctors() {
+  const el = document.getElementById('doctors-grid');
+  el.innerHTML = DOCTORS.map(d => `
+    <div class="doctor-card">
+      <div style="position:relative;display:inline-block">
+        <div class="doctor-avatar" style="background:${d.color}">${d.initials}</div>
+        ${d.tag ? `<span style="position:absolute;top:-4px;right:-8px;background:linear-gradient(135deg,#f59e0b,#f97316);color:white;font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px;white-space:nowrap;letter-spacing:0.3px">⭐ ${d.tag}</span>` : ''}
+      </div>
+      <div class="doctor-name">${d.name}</div>
+      <div class="doctor-specialty" style="font-size:11.5px;line-height:1.5;min-height:36px">${d.specialty}</div>
+      <div class="doctor-stats">
+        <div><div class="doctor-stat-val" style="color:${d.color}">${d.leads}</div><div class="doctor-stat-lbl">Leads</div></div>
+        <div><div class="doctor-stat-val" style="color:var(--green)">${d.active}</div><div class="doctor-stat-lbl">Ativos</div></div>
+        <div><div class="doctor-stat-val">${Math.round((d.active/d.leads)*100)}%</div><div class="doctor-stat-lbl">Taxa</div></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════
+// TEMPLATES
+// ═══════════════════════════════════════════════
+
+function renderTemplates() {
+  const el = document.getElementById('templates-grid');
+  const catColors = { primeiro_contato: 'var(--indigo)', reativacao: 'var(--orange)', quebra_objecao: 'var(--red)', reengajamento: 'var(--teal)', relacionamento: 'var(--pink)' };
+  
+  el.innerHTML = TEMPLATES.map(t => `
+    <div class="card" style="transition:all 0.2s;cursor:pointer" onmouseenter="this.style.transform='translateY(-2px)'" onmouseleave="this.style.transform=''">
+      <div class="card-header" style="padding:14px 16px">
+        <div>
+          <div style="font-size:14px;font-weight:600;margin-bottom:4px">${t.name}</div>
+          <span class="badge" style="background:${catColors[t.category]}22;color:${catColors[t.category]};font-size:11px">${t.category.replace('_',' ')}</span>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:18px;font-weight:700;color:var(--green)">${t.rate}%</div>
+          <div style="font-size:11px;color:var(--text3)">conversão</div>
+        </div>
+      </div>
+      <div style="padding:14px 16px;background:var(--bg3);border-radius:0 0 var(--radius) var(--radius)">
+        <div style="font-size:12.5px;color:var(--text2);line-height:1.5;white-space:pre-line">${t.content.substring(0, 120)}...</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+          <span style="font-size:12px;color:var(--text3)">${t.uses} usos · ${t.channel}</span>
+          <button onclick="previewTemplate('${t.name}')" style="background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2);color:var(--indigo2);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-family:inherit">Usar</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════
+// CONSULTAS
+// ═══════════════════════════════════════════════
+
+function renderConsultas() {
+  const consultas = [
+    { lead: LEADS[6], doctor: DOCTORS[1], date: '23/01/2025 14:00', type: 'Primeira Consulta', status: 'confirmada', return: '30 dias' },
+    { lead: LEADS[8], doctor: DOCTORS[2], date: '24/01/2025 09:30', type: 'Seguimento', status: 'agendada', return: 'Mensal' },
+    { lead: LEADS[9], doctor: DOCTORS[12], date: '21/01/2025 15:00', type: 'Primeira Consulta', status: 'pendente', return: '—' },
+    { lead: LEADS[11], doctor: DOCTORS[0], date: '25/01/2025 10:00', type: 'Reagendada', status: 'agendada', return: '—' },
+  ];
+  
+  const tbody = document.getElementById('consultas-tbody');
+  const statusColors = { confirmada: 'var(--green)', agendada: 'var(--indigo)', pendente: 'var(--amber)', realizada: 'var(--teal)' };
+  
+  tbody.innerHTML = consultas.map(c => `
+    <tr>
+      <td><div class="lead-name"><div class="avatar" style="background:${c.doctor.color}">${c.doctor.initials}</div>${c.lead.name}</div></td>
+      <td style="font-size:13px">${c.date}</td>
+      <td style="font-size:13px;color:var(--text2)">${c.doctor.name}</td>
+      <td style="font-size:13px">${c.type}</td>
+      <td><span class="status-badge" style="background:${statusColors[c.status]}22;color:${statusColors[c.status]}">${c.status}</span></td>
+      <td style="font-size:13px;color:var(--text2)">${c.return}</td>
+      <td><button onclick="openMessage(${c.lead.id})" style="background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2);color:var(--indigo2);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-family:inherit">💬 Lembrete</button></td>
+    </tr>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════
+// METRICS
+// ═══════════════════════════════════════════════
+
+function renderMetrics() {
+  const el = document.getElementById('metrics-stats');
+  const stats = [
+    { value: '67%', label: 'Taxa de Contato', delta: '+5%', up: true, color: 'var(--indigo)' },
+    { value: '43%', label: 'Taxa de Agendamento', delta: '+8%', up: true, color: 'var(--teal)' },
+    { value: '89%', label: 'Taxa de Show', delta: '+3%', up: true, color: 'var(--green)' },
+    { value: '31%', label: 'Reativação de Ociosos', delta: '+12%', up: true, color: 'var(--pink)' },
+  ];
+  el.innerHTML = stats.map(s => `
+    <div class="stat-card" style="--accent:${s.color};--icon-bg:${s.color}22">
+      <div class="stat-value" style="color:${s.color}">${s.value}</div>
+      <div class="stat-label">${s.label}</div>
+      <div class="stat-delta ${s.up ? 'up' : 'down'}">${s.up ? '↑' : '↓'} ${s.delta} vs mês anterior</div>
+    </div>
+  `).join('');
+  
+  setTimeout(() => {
+    const ctx1 = document.getElementById('channelChart');
+    const ctx2 = document.getElementById('reactivationChart');
+    if (ctx1) new Chart(ctx1, {
+      type: 'doughnut',
+      data: {
+        labels: ['Indicação', 'WhatsApp', 'Instagram', 'Site', 'Telefone'],
+        datasets: [{ data: [35, 28, 20, 12, 5], backgroundColor: ['#6366f1','#14b8a6','#ec4899','#f59e0b','#5c6478'], borderWidth: 0 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: '#9ba3b8', font: { size: 11 }, boxWidth: 12, padding: 8 } } } }
+    });
+    if (ctx2) new Chart(ctx2, {
+      type: 'bar',
+      data: {
+        labels: ['30d', '60d', '90d'],
+        datasets: [{ label: 'Taxa de Reativação %', data: [43, 31, 18], backgroundColor: ['rgba(245,158,11,0.7)','rgba(249,115,22,0.7)','rgba(244,63,94,0.7)'], borderRadius: 6 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: '#9ba3b8' } }, y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#9ba3b8' } } } }
+    });
+  }, 100);
+}
+
+// ═══════════════════════════════════════════════
+// LEAD DETAIL PANEL
+// ═══════════════════════════════════════════════
+
+function openLeadDetail(id) {
+  const lead = leadsData.find(l => l.id === id);
+  if (!lead) return;
+  currentLead = lead;
+  
+  const s = STATUSES[lead.status] || STATUSES.novo;
+  const alert = ALERTS.find(a => a.lead.id === id);
+  
+  const panel = document.getElementById('detail-panel');
+  panel.innerHTML = `
+    <div class="detail-header">
+      <div class="flex justify-between items-center mb-4">
+        <div class="font-syne" style="font-size:16px;font-weight:700">Perfil do Lead</div>
+        <button class="modal-close" onclick="closeDetailPanel()">✕</button>
+      </div>
+      <div class="flex gap-3 items-center">
+        <div class="avatar" style="background:${lead.doctor.color};width:48px;height:48px;font-size:16px">${lead.doctor.initials}</div>
+        <div>
+          <div style="font-size:16px;font-weight:600">${lead.name}</div>
+          <div style="font-size:13px;color:var(--text2)">${lead.phone}</div>
+        </div>
+      </div>
+      <div class="flex gap-2" style="margin-top:12px;flex-wrap:wrap">
+        <span class="status-badge" style="background:${s.bg};color:${s.color}">● ${s.label}</span>
+        <span class="tag">${lead.temp === 'quente' ? '🔥 Quente' : lead.temp === 'morno' ? '🌡️ Morno' : '❄️ Frio'}</span>
+        <span class="tag">Score: ${lead.score}/100</span>
+        ${lead.days_inactive > 0 ? `<span class="tag" style="color:var(--amber)">${lead.days_inactive}d ocioso</span>` : ''}
+      </div>
+    </div>
+    
+    <div style="padding:20px">
+    
+      ${alert ? `
+      <div class="ai-panel mb-4">
+        <div class="ai-header">
+          <span class="ai-badge">🚨 Alerta Ativo</span>
+          <span style="font-size:12px;color:${priorityColor(alert.priority)}">${alert.priority.toUpperCase()}</span>
+        </div>
+        <div class="ai-insight">${alert.action}</div>
+        <div class="ai-actions">
+          <button class="ai-action-btn" onclick="openMessage(${lead.id})">💬 Agir Agora</button>
+        </div>
+      </div>` : ''}
+      
+      <div style="margin-bottom:20px">
+        <div class="font-syne" style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--text2)">INFORMAÇÕES</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div><div style="font-size:11px;color:var(--text3);margin-bottom:2px">MÉDICO</div><div style="font-size:13px">${lead.doctor.name}</div></div>
+          <div><div style="font-size:11px;color:var(--text3);margin-bottom:2px">ORIGEM</div><div style="font-size:13px">${lead.source}</div></div>
+          <div><div style="font-size:11px;color:var(--text3);margin-bottom:2px">QUEIXA</div><div style="font-size:13px">${lead.complaint}</div></div>
+          <div><div style="font-size:11px;color:var(--text3);margin-bottom:2px">PRÓX. CONTATO</div><div style="font-size:13px;color:var(--amber)">${lead.next_contact}</div></div>
+        </div>
+      </div>
+      
+      <div class="divider"></div>
+      
+      <div style="margin-bottom:20px">
+        <div class="font-syne" style="font-size:13px;font-weight:700;margin-bottom:14px;color:var(--text2)">HISTÓRICO</div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot" style="background:rgba(245,158,11,0.15)">💬</div>
+            <div class="timeline-content">
+              <div class="timeline-title">Último Contato — WhatsApp</div>
+              <div class="timeline-body">${lead.last_interaction}</div>
+              <div class="timeline-time">${lead.days_inactive > 0 ? lead.days_inactive + ' dias atrás' : 'Hoje'}</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot" style="background:rgba(99,102,241,0.15)">👤</div>
+            <div class="timeline-content">
+              <div class="timeline-title">Lead Criado</div>
+              <div class="timeline-body">Lead cadastrado via ${lead.source}</div>
+              <div class="timeline-time">há ${lead.days_inactive + 15} dias</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="divider"></div>
+      
+      <div class="flex gap-2" style="flex-wrap:wrap">
+        <button onclick="openMessage(${lead.id})" class="btn btn-primary" style="flex:1">💬 Mensagem</button>
+        <button class="btn btn-ghost" style="flex:1">📅 Agendar</button>
+        <button class="btn btn-ghost" style="flex:1" onclick="markReactivated(${lead.id})">✅ Reativado</button>
+      </div>
+      
+      <div style="margin-top:12px">
+        <label style="margin-bottom:6px;display:block">Nota Rápida</label>
+        <textarea placeholder="Adicionar observação sobre este lead..." style="min-height:70px;font-size:13px"></textarea>
+        <button class="btn btn-ghost" style="width:100%;margin-top:8px;font-size:13px">Salvar Nota</button>
+      </div>
+    </div>
+  `;
+  
+  panel.classList.add('open');
+}
+
+function closeDetailPanel() {
+  document.getElementById('detail-panel').classList.remove('open');
+}
+
+// ═══════════════════════════════════════════════
+// MESSAGING
+// ═══════════════════════════════════════════════
+
+function openMessage(leadId) {
+  const lead = leadsData.find(l => l.id === leadId) || leadsData[0];
+  currentLead = lead;
+  
+  document.getElementById('msg-lead-info').innerHTML = `
+    <div class="flex gap-2 items-center">
+      <div class="avatar" style="background:${lead.doctor.color}">${lead.doctor.initials}</div>
+      <div>
+        <div style="font-weight:500">${lead.name}</div>
+        <div style="font-size:12px;color:var(--text2)">${lead.phone} · ${lead.doctor.name} · Score: ${lead.score}</div>
+      </div>
+    </div>
+  `;
+  
+  // AI insight baseado no contexto
+  const insights = {
+    ocioso_90: 'Lead crítico com 90+ dias. Abordagem emocional > racional. Reconhecer o tempo, mostrar genuíno interesse na saúde da pessoa. NÃO mencionar agendamento na primeira mensagem.',
+    ocioso_60: 'Urgência moderada. Introduzir escassez de horários. Verificar se a objeção era de preço ou tempo antes de abordar.',
+    ocioso_30: 'Reativação suave. Retomar o contexto anterior. Pergunta aberta é mais eficaz que oferta direta.',
+    agendado: 'Lead confirmado. Enviar lembrete 24h antes. Confirmar horário e médico. Oferecer facilidade de remarcação para reduzir no-show.',
+    novo: 'Primeiro contato. Seja caloroso e curioso. Entenda a dor antes de oferecer solução. A pergunta certa vale mais que 10 respostas.',
+  };
+  
+  const statusKey = lead.status.includes('ocioso') ? lead.status : (lead.status === 'agendado' ? 'agendado' : 'novo');
+  document.getElementById('ai-message-insight').textContent = insights[statusKey] || insights.novo;
+  document.getElementById('ai-context-label').textContent = `SDR inteligente · ${lead.days_inactive}d sem contato`;
+  
+  // Templates relevantes
+  const relevantTemplates = TEMPLATES.filter(t => {
+    if (lead.status.includes('ocioso_90')) return ['Reativação Impacto — 90 dias', 'Quebra Objeção — Preço', 'Quebra Objeção — Sem Tempo'].includes(t.name);
+    if (lead.status.includes('ocioso_60')) return ['Reativação Urgência — 60 dias', 'Quebra Objeção — Preço'].includes(t.name);
+    if (lead.status.includes('ocioso_30')) return ['Reativação Suave — 30 dias'].includes(t.name);
+    if (lead.status === 'nao_compareceu') return ['Follow-up No-Show'].includes(t.name);
+    return ['Primeiro Contato Caloroso'].includes(t.name);
+  });
+  
+  const selector = document.getElementById('template-selector');
+  selector.innerHTML = (relevantTemplates.length ? relevantTemplates : TEMPLATES.slice(0, 3)).map(t => `
+    <div class="template-card" onclick="selectTemplate('${t.name.replace(/'/g,"\\'")}', this)">
+      <div class="template-name">${t.name} <span style="float:right;color:var(--green);font-size:12px">${t.rate}% conversão</span></div>
+      <div class="template-preview">${t.content.substring(0,80)}...</div>
+    </div>
+  `).join('');
+  
+  openModal('message-modal');
+}
+
+function selectTemplate(name, el) {
+  document.querySelectorAll('.template-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const t = TEMPLATES.find(t => t.name === name);
+  if (t && currentLead) {
+    let msg = t.content
+      .replace(/{{nome}}/g, currentLead.name.split(' ')[0])
+      .replace(/{{medico_preferido}}/g, currentLead.doctor.name)
+      .replace(/{{medico}}/g, currentLead.doctor.name)
+      .replace(/{{assunto_anterior}}/g, currentLead.complaint)
+      .replace(/{{sdr_nome}}/g, 'Ana')
+      .replace(/{{especialidade_interesse}}/g, currentLead.doctor.specialty);
+    document.getElementById('msg-preview').textContent = msg;
+  }
+}
+
+function useAiSuggestion(type) {
+  const messages = {
+    quebra_objecao: `${currentLead?.name.split(' ')[0]}, entendo que o momento pode não parecer ideal, mas quero entender o que está te travando. Seria o valor? O horário? Me conta, quero genuinamente encontrar uma solução pra você. 💙`,
+    urgencia: `${currentLead?.name.split(' ')[0]}, queria te avisar que temos apenas 2 horários disponíveis esta semana com ${currentLead?.doctor.name}. Dado o que você me contou antes, seria uma pena perder essa oportunidade.`,
+    relacionamento: `Oi, ${currentLead?.name.split(' ')[0]}! Só passando para dar um oi mesmo. 😊 Pensei em você e queria saber se está tudo bem. Qualquer coisa que precisar, estou aqui!`
+  };
+  document.getElementById('msg-preview').textContent = messages[type] || '';
+  document.querySelectorAll('.ai-action-btn').forEach(b => b.style.background = 'rgba(99,102,241,0.12)');
+  event.target.style.background = 'rgba(99,102,241,0.25)';
+}
+
+function sendMessage() {
+  const msg = document.getElementById('msg-preview').textContent;
+  if (!msg || msg.includes('Selecione um template')) return alert('Escreva uma mensagem primeiro!');
+  
+  // Aqui integraria com Supabase + WhatsApp API
+  closeModal('message-modal');
+  showToast(`Mensagem enviada para ${currentLead?.name}! ✅`);
+  
+  if (currentLead) {
+    currentLead.days_inactive = 0;
+    currentLead.status = currentLead.status.includes('ocioso') ? 'reativado' : currentLead.status;
+  }
+}
+
+// ═══════════════════════════════════════════════
+// QUEBRA DE OBJEÇÕES — IA SDR
+// ═══════════════════════════════════════════════
+
+let objHistory = [];
+
+function preencherObjecao(texto) {
+  document.getElementById('obj-client-response').value = texto;
+}
+
+function preencherContextoLead(leadId) {
+  if (!leadId) return;
+  const lead = leadsData.find(l => l.id == leadId);
+  if (!lead) return;
+  const servMap = { tirzepatida: 'tirzepatida', implante_hormonal: 'implante_hormonal', reposicao_hormonal: 'reposicao_hormonal', soroterapia: 'soroterapia', capilar: 'capilar' };
+  const sel = document.getElementById('obj-servico');
+  if (lead.interest && servMap[lead.interest]) sel.value = servMap[lead.interest];
+  const tempoSel = document.getElementById('obj-tempo');
+  if (lead.days_inactive >= 90) tempoSel.value = '90_dias';
+  else if (lead.days_inactive >= 60) tempoSel.value = '60_dias';
+  else if (lead.days_inactive >= 30) tempoSel.value = '30_dias';
+  else tempoSel.value = 'primeiro_contato';
+  document.getElementById('obj-context').value = `Lead: ${lead.name} | ${lead.days_inactive}d sem contato | Último contato: "${lead.last_interaction}"`;
+}
+
+function populateLeadSelect() {
+  const sel = document.getElementById('obj-lead-select');
+  if (!sel) return;
+  leadsData.forEach(l => {
+    const opt = document.createElement('option');
+    opt.value = l.id;
+    opt.textContent = `${l.name} — ${l.days_inactive}d ocioso · ${l.complaint}`;
+    sel.appendChild(opt);
+  });
+}
+
+async function gerarEstrategiaObjecao() {
+  const clientResponse = document.getElementById('obj-client-response').value.trim();
+  if (!clientResponse) {
+    showToast('⚠️ Cole a resposta do cliente antes de gerar!');
+    return;
+  }
+  const servico = document.getElementById('obj-servico').value;
+  const tempo = document.getElementById('obj-tempo').value;
+  const contexto = document.getElementById('obj-context').value.trim();
+  const servicoLabels = {
+    reposicao_hormonal: 'Reposição Hormonal',
+    tirzepatida: 'Tirzepatida (Emagrecimento)',
+    implante_hormonal: 'Implante Hormonal (Pellets)',
+    soroterapia: 'Soroterapia / Vitaminas IV',
+    capilar: 'Procedimentos Capilares (PRP/Transplante)',
+    ginecologico: 'Procedimentos Ginecológicos',
+    estetica: 'Estética Avançada',
+    nutri: 'Nutrição Funcional',
+  };
+
+  document.getElementById('obj-empty').style.display = 'none';
+  document.getElementById('obj-result').style.display = 'none';
+  document.getElementById('obj-loading').style.display = 'block';
+  document.getElementById('btn-gerar-obj').disabled = true;
+
+  const systemPrompt = `Você é uma IA especialista em vendas consultivas para clínicas médicas de reposição hormonal, bem-estar e estética. 
+Você pensa com a mente combinada de 3 especialistas:
+
+1. THIAGO CONCER: A primeira objeção é quase sempre uma "mentira defensiva" — um reflexo automático, não a razão verdadeira. Use perguntas abertas para descobrir a objeção real. Nunca rebata de imediato. Assuma o controle da conversa com curiosidade genuína.
+
+2. THIAGO REIS: Tenha um script pronto para cada tipo de objeção. Antecipe as 5 objeções mais comuns antes que aconteçam. Nunca deixe uma venda morrer por falta de preparo.
+
+3. CÉSAR FRAZÃO: Planejamento + proposta irrecusável. Use ancoragem de preço mostrando o VALOR antes do custo. Compare com o custo de NÃO adquirir. Apresente condições que tornam o "não" irracional.
+
+TÉCNICAS OBRIGATÓRIAS:
+- Entender antes de Responder: Investigar objeção real com perguntas abertas
+- Dissonância Cognitiva: Concordar parcialmente + apresentar valor
+- Ancoragem de Preço: Mostrar valor/ROI antes do custo / custo da inação
+- Perguntas Abertas: "Comparado a quê?", "Quanto você esperava investir?", "O que te impede especificamente?"
+
+CONTEXTO DA CLÍNICA: Especializada em reposição hormonal, tirzepatida (emagrecimento), implantes hormonais (pellets), soroterapia e aplicações IV de vitaminas, procedimentos capilares (PRP, transplante), procedimentos ginecológicos e estética avançada. Tratamentos particulares, de alto valor percebido, com resultados comprovados que mudam a qualidade de vida.
+
+Responda SEMPRE em JSON válido, sem markdown, neste formato exato:
+{
+  "objecao_real": "string — qual é a verdadeira objeção por trás do que foi dito",
+  "classificacao": "string — tipo: preco | tempo | medo | confianca | prioridade | parceiro | pesquisa",
+  "alerta_concer": "string — o que Thiago Concer diria sobre esta objeção",
+  "estrategia_principal": {
+    "titulo": "string",
+    "descricao": "string",
+    "tecnica": "string — nome da técnica usada"
+  },
+  "mensagem_sugerida": "string — mensagem pronta para enviar no WhatsApp, com emojis, natural e empática",
+  "pergunta_abertura": "string — pergunta aberta para descobrir objeção real",
+  "ancoragem": "string — como mostrar o custo de NÃO fazer o tratamento",
+  "script_alternativo": "string — script completo alternativo para usar se a primeira abordagem não funcionar",
+  "probabilidade_conversao": "number — de 0 a 100, chance de converter com estratégia correta",
+  "proxima_acao": "string — o que fazer agora, passo a passo"
+}`;
+
+  const userPrompt = `Serviço de interesse: ${servicoLabels[servico]}
+Tempo de relacionamento: ${tempo.replace('_', ' ')}
+${contexto ? `Contexto adicional: ${contexto}` : ''}
+
+Resposta do cliente para quebrar:
+"${clientResponse}"
+
+Gere a estratégia completa de quebra de objeção para esta situação.`;
+
+  try {
+    const response = await fetch('/.netlify/functions/quebra-objecao', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clientResponse, servico, servicoLabel: servicoLabels[servico], tempo, contexto })
+    });
+
+    const data = await response.json();
+    if (data.error) throw new Error(data.error);
+    const result = data;
+
+    renderObjecaoResult(result, clientResponse, servicoLabels[servico]);
+    addToObjHistory(clientResponse, result, servicoLabels[servico]);
+
+  } catch (err) {
+    document.getElementById('obj-loading').style.display = 'none';
+    document.getElementById('obj-result').style.display = 'block';
+    document.getElementById('obj-result').innerHTML = `
+      <div style="background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.2);border-radius:10px;padding:16px;color:var(--red)">
+        <div style="font-weight:600;margin-bottom:6px">⚠️ Erro ao gerar estratégia</div>
+        <div style="font-size:13px">Verifique sua conexão e tente novamente.</div>
+      </div>`;
+  } finally {
+    document.getElementById('btn-gerar-obj').disabled = false;
+  }
+}
+
+function renderObjecaoResult(r, originalText, servico) {
+  document.getElementById('obj-loading').style.display = 'none';
+
+  const classColors = {
+    preco: '#f43f5e', tempo: '#f97316', medo: '#8b5cf6',
+    confianca: '#0ea5e9', prioridade: '#f59e0b', parceiro: '#ec4899', pesquisa: '#14b8a6'
+  };
+  const classLabels = {
+    preco: '💸 Objeção de Preço', tempo: '⏰ Objeção de Tempo', medo: '😨 Objeção de Medo/Risco',
+    confianca: '🤝 Objeção de Confiança', prioridade: '📋 Objeção de Prioridade', parceiro: '👫 Consulta com Parceiro', pesquisa: '🔍 Quer Pesquisar Mais'
+  };
+  const clColor = classColors[r.classificacao] || '#6366f1';
+  const clLabel = classLabels[r.classificacao] || r.classificacao;
+  const convColor = r.probabilidade_conversao >= 70 ? 'var(--green)' : r.probabilidade_conversao >= 40 ? 'var(--amber)' : 'var(--red)';
+
+  const el = document.getElementById('obj-result');
+  el.style.display = 'block';
+  el.style.animation = 'fadeInUp 0.35s ease';
+  el.innerHTML = `
+    <!-- Header -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+      <span style="background:${clColor}22;color:${clColor};font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px">${clLabel}</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:12px;color:var(--text3)">Probabilidade de conversão</span>
+        <span style="font-size:18px;font-weight:700;color:${convColor}">${r.probabilidade_conversao}%</span>
+      </div>
+    </div>
+
+    <!-- Objeção Real -->
+    <div style="background:rgba(244,63,94,0.06);border:1px solid rgba(244,63,94,0.15);border-radius:10px;padding:14px;margin-bottom:14px">
+      <div style="font-size:11px;font-weight:700;color:#f87171;letter-spacing:0.8px;margin-bottom:6px">🎭 OBJEÇÃO REAL (por trás do que foi dito)</div>
+      <div style="font-size:13.5px;color:var(--text);line-height:1.5">${r.objecao_real}</div>
+    </div>
+
+    <!-- Alerta Concer -->
+    <div style="background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.15);border-radius:10px;padding:14px;margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <span style="font-size:11px;font-weight:700;color:var(--indigo2);letter-spacing:0.8px">🧠 THIAGO CONCER DIRIA</span>
+      </div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.5;font-style:italic">"${r.alerta_concer}"</div>
+    </div>
+
+    <!-- Pergunta de Abertura -->
+    <div style="background:rgba(20,184,166,0.06);border:1px solid rgba(20,184,166,0.15);border-radius:10px;padding:14px;margin-bottom:14px">
+      <div style="font-size:11px;font-weight:700;color:var(--teal);letter-spacing:0.8px;margin-bottom:6px">❓ PERGUNTA ABERTA — Descobrir objeção real</div>
+      <div style="font-size:13.5px;color:var(--text);line-height:1.5">${r.pergunta_abertura}</div>
+      <button onclick="copiarTexto('${r.pergunta_abertura.replace(/'/g,"\\'")}', this)" style="margin-top:8px;background:rgba(20,184,166,0.1);border:1px solid rgba(20,184,166,0.2);color:var(--teal);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-family:inherit">📋 Copiar</button>
+    </div>
+
+    <!-- Estratégia Principal -->
+    <div style="background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.2);border-radius:10px;padding:14px;margin-bottom:14px">
+      <div style="font-size:11px;font-weight:700;color:#a78bfa;letter-spacing:0.8px;margin-bottom:8px">⚡ ESTRATÉGIA PRINCIPAL — ${r.estrategia_principal.tecnica}</div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:6px">${r.estrategia_principal.titulo}</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.6">${r.estrategia_principal.descricao}</div>
+    </div>
+
+    <!-- Ancoragem -->
+    <div style="background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.15);border-radius:10px;padding:14px;margin-bottom:14px">
+      <div style="font-size:11px;font-weight:700;color:var(--amber);letter-spacing:0.8px;margin-bottom:6px">⚓ ANCORAGEM DE PREÇO — César Frazão</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.6">${r.ancoragem}</div>
+    </div>
+
+    <!-- Mensagem Sugerida -->
+    <div style="background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2);border-radius:10px;padding:14px;margin-bottom:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div style="font-size:11px;font-weight:700;color:var(--green);letter-spacing:0.8px">💬 MENSAGEM PRONTA PARA ENVIAR</div>
+        <button onclick="copiarTexto(\`${r.mensagem_sugerida.replace(/`/g,"'")}\`, this)" style="background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2);color:var(--green);padding:4px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-family:inherit">📋 Copiar</button>
+      </div>
+      <div id="msg-sugerida-text" style="font-size:13.5px;color:var(--text);line-height:1.7;white-space:pre-wrap;background:rgba(0,0,0,0.2);border-radius:8px;padding:12px">${r.mensagem_sugerida}</div>
+    </div>
+
+    <!-- Script Alternativo -->
+    <details style="background:rgba(14,165,233,0.05);border:1px solid rgba(14,165,233,0.15);border-radius:10px;padding:14px;margin-bottom:14px;cursor:pointer">
+      <summary style="font-size:11px;font-weight:700;color:var(--sky);letter-spacing:0.8px;list-style:none;display:flex;align-items:center;justify-content:space-between">
+        📜 SCRIPT ALTERNATIVO (se a 1ª abordagem não funcionar)
+        <span style="font-size:12px;color:var(--text3)">▼ expandir</span>
+      </summary>
+      <div style="font-size:13px;color:var(--text2);line-height:1.7;margin-top:10px;white-space:pre-wrap">${r.script_alternativo}</div>
+    </details>
+
+    <!-- Próxima Ação -->
+    <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:14px">
+      <div style="font-size:11px;font-weight:700;color:var(--text2);letter-spacing:0.8px;margin-bottom:8px">🎯 PRÓXIMA AÇÃO — Passo a passo</div>
+      <div style="font-size:13px;color:var(--text);line-height:1.7">${r.proxima_acao}</div>
+    </div>
+  `;
+}
+
+function copiarTexto(texto, btn) {
+  navigator.clipboard.writeText(texto).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '✅ Copiado!';
+    setTimeout(() => btn.textContent = orig, 1800);
+  });
+}
+
+function addToObjHistory(originalText, result, servico) {
+  objHistory.unshift({ text: originalText, result, servico, time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) });
+  renderObjHistory();
+}
+
+function renderObjHistory() {
+  const el = document.getElementById('obj-history');
+  if (!el) return;
+  if (objHistory.length === 0) {
+    el.innerHTML = '<div style="font-size:13px;color:var(--text3);text-align:center;padding:16px 0">Nenhuma estratégia gerada ainda nesta sessão.</div>';
+    return;
+  }
+  el.innerHTML = objHistory.slice(0, 5).map((h, i) => `
+    <div onclick="mostrarHistoricoItem(${i})" style="padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.2s" onmouseenter="this.style.background='rgba(255,255,255,0.03)'" onmouseleave="this.style.background=''">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">
+        <span style="font-size:12px;font-weight:600;color:var(--text)">${h.servico}</span>
+        <span style="font-size:11px;color:var(--text3)">${h.time}</span>
+      </div>
+      <div style="font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px">"${h.text}"</div>
+      <div style="font-size:11px;color:var(--green);margin-top:2px">${h.result.probabilidade_conversao}% conversão · ${h.result.classificacao}</div>
+    </div>
+  `).join('');
+}
+
+function mostrarHistoricoItem(i) {
+  const h = objHistory[i];
+  if (!h) return;
+  renderObjecaoResult(h.result, h.text, h.servico);
+  document.getElementById('obj-client-response').value = h.text;
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGATION UPDATE (add objecoes)
+// ═══════════════════════════════════════════════
+
+const _originalNavigate = typeof navigate === 'function' ? navigate : null;
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function toggleNotifications() {
+  const panel = document.getElementById('notif-panel');
+  panel.classList.toggle('open');
+  renderNotifications();
+}
+
+function renderNotifications() {
+  const el = document.getElementById('notif-list');
+  el.innerHTML = ALERTS.map(a => `
+    <div class="alert-item" onclick="openLeadDetail(${a.lead.id});toggleNotifications()">
+      <div class="alert-priority-dot priority-${a.priority}"></div>
+      <div class="alert-content">
+        <div class="alert-title" style="font-size:13px">${a.title}</div>
+        <div class="alert-meta">${a.action.substring(0,60)}...</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function markReactivated(id) {
+  const lead = leadsData.find(l => l.id === id);
+  if (lead) { lead.status = 'reativado'; lead.days_inactive = 0; }
+  showToast('Lead marcado como reativado! 🎉');
+  renderOciosos();
+}
+
+function markLost(id) {
+  const lead = leadsData.find(l => l.id === id);
+  if (lead) lead.status = 'perdido';
+  showToast('Lead marcado como perdido.');
+  renderOciosos();
+}
+
+function saveLead() {
+  const name = document.getElementById('new-name').value;
+  if (!name) return alert('Nome é obrigatório!');
+  
+  const newLead = {
+    id: Date.now(),
+    name,
+    phone: document.getElementById('new-phone').value,
+    status: 'novo',
+    doctor: DOCTORS[0],
+    temp: document.querySelector('input[name="temp"]:checked')?.value || 'morno',
+    score: 35,
+    days_inactive: 0,
+    source: document.getElementById('new-source').value,
+    complaint: document.getElementById('new-complaint').value,
+    next_contact: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+    last_interaction: 'Lead recém cadastrado',
+  };
+  
+  leadsData.unshift(newLead);
+  closeModal('new-lead-modal');
+  showToast(`Lead ${name} cadastrado com sucesso! ✅`);
+  navigate('leads');
+}
+
+function handleSearch(val) {
+  if (document.getElementById('page-leads').classList.contains('active')) {
+    renderLeads(currentFilter, val);
+  }
+}
+
+function markAllRead() { showToast('Todos os alertas marcados como vistos.'); }
+function openBulkReactivation() { showToast('Reativação em lote — selecione os leads na lista abaixo.'); }
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = `position:fixed;bottom:24px;right:24px;background:var(--card2);border:1px solid var(--border2);color:var(--text);padding:12px 18px;border-radius:12px;font-size:13.5px;z-index:9999;animation:slideUp 0.3s ease;box-shadow:0 8px 32px rgba(0,0,0,0.4)`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// Close panels when clicking outside
+document.addEventListener('click', (e) => {
+  const panel = document.getElementById('detail-panel');
+  if (panel.classList.contains('open') && !panel.contains(e.target) && !e.target.closest('tr') && !e.target.closest('.kanban-card') && !e.target.closest('.alert-item')) {
+    closeDetailPanel();
+  }
+  const notif = document.getElementById('notif-panel');
+  if (notif.classList.contains('open') && !notif.contains(e.target) && !e.target.closest('.alert-bell')) {
+    notif.classList.remove('open');
+  }
+});
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderDashboard();
+  
+  // Update badges
+  document.getElementById('nav-alerts-badge').textContent = ALERTS.length;
+  document.getElementById('nav-ociosos-badge').textContent = leadsData.filter(l => l.status.includes('ocioso')).length;
+});
+</script>
+</body>
+</html>

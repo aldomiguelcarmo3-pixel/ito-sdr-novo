@@ -1,0 +1,19 @@
+{
+  "name": "clinicaleads-crm",
+  "version": "1.0.0",
+  "description": "CRM Inteligente para Clínica de Reposição Hormonal & Bem-Estar",
+  "type": "module",
+  "scripts": {
+    "dev": "netlify dev",
+    "build": "echo 'Static — no build step required'"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0"
+  },
+  "devDependencies": {
+    "netlify-cli": "^17.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
